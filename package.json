@@ -16,7 +16,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.9",
-		"@playwright/test": "^1.65.1",
+		"@playwright/test": "^1.65.2",
 		"@vitest/coverage-v8": "^5.1.2",
 		"vite": "^8.4.0",
 		"vitest": "^5.1.2",
