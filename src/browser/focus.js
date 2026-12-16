@@ -8,16 +8,53 @@ const random = (low, high) => low + Math.random() * (high - low);
 const softGain = (volume) => 0.78 * (volume / 100) ** 1.6;
 let session;
 
+function setAudioType(type) {
+	try {
+		const audio = navigator.audioSession;
+		if (!audio || audio.type === type) return;
+		const previous = audio.type;
+		audio.type = type;
+		return previous;
+	} catch {
+		// A missing or restricted Audio Session API still allows foreground playback.
+	}
+}
+
+// Loop the gain envelope on the audio clock while background JavaScript may be suspended.
+function loopEnvelope(ctx, gain, at, duration, amplitude, loop) {
+	const source = ctx.createBufferSource();
+	// A slow control signal keeps each multi-second swell to a few kilobytes.
+	const rate = 100;
+	const buffer = ctx.createBuffer(1, Math.round(loop.period * rate), 8000);
+	const values = buffer.getChannelData(0);
+	for (let i = 0; i < duration * rate; i++) {
+		const t = i / (duration * rate);
+		values[i] = amplitude * Math.min(t / 0.22, 1, (1 - t) / 0.55);
+	}
+	source.buffer = buffer;
+	source.playbackRate.value = rate / buffer.sampleRate;
+	source.loop = true;
+	gain.value = 0;
+	source.connect(gain);
+	source.start(at);
+	loop.sources.push(source);
+}
+
 // Two slightly detuned voices give each note a slow pulse.
-function tone({ ctx, harmony, pitch, accents }, note, at, duration, amplitude, pan, type = 'sine') {
+function tone(current, note, at, duration, amplitude, pan, type = 'sine') {
+	const { ctx, harmony, pitch, accents, loop } = current;
 	const envelope = ctx.createGain();
 	const stereo = ctx.createStereoPanner();
 	stereo.pan.value = pan;
 	envelope.connect(stereo).connect(type === 'triangle' ? accents : harmony);
-	envelope.gain.setValueAtTime(0, at);
-	envelope.gain.linearRampToValueAtTime(amplitude, at + duration * 0.22);
-	envelope.gain.setTargetAtTime(0, at + duration * 0.45, duration * 0.11);
-	envelope.gain.linearRampToValueAtTime(0, at + duration);
+	if (loop) {
+		loopEnvelope(ctx, envelope.gain, at, duration, amplitude, loop);
+	} else {
+		envelope.gain.setValueAtTime(0, at);
+		envelope.gain.linearRampToValueAtTime(amplitude, at + duration * 0.22);
+		envelope.gain.setTargetAtTime(0, at + duration * 0.45, duration * 0.11);
+		envelope.gain.linearRampToValueAtTime(0, at + duration);
+	}
 
 	const voices = [-4, 4].map((cents) => {
 		const voice = ctx.createOscillator();
@@ -27,7 +64,8 @@ function tone({ ctx, harmony, pitch, accents }, note, at, duration, amplitude, p
 		pitch.connect(voice.detune);
 		voice.connect(envelope);
 		voice.start(at);
-		voice.stop(at + duration + 0.02);
+		if (loop) loop.sources.push(voice);
+		else voice.stop(at + duration + 0.02);
 		return voice;
 	});
 	voices[0].onended = () => {
@@ -122,7 +160,7 @@ function addWaves({ ctx, mix, noise, buffer, pitch }) {
 
 function schedule(current) {
 	const now = current.ctx.currentTime;
-	if (current.next > now + 0.9) return;
+	if (!current.loop && current.next > now + 0.9) return;
 	const at = Math.max(current.next, now + 0.06);
 	const variation = current.settings.variation / 100;
 	// At zero the same chord keeps breathing. At 50% we use the original progression.
@@ -155,7 +193,49 @@ function schedule(current) {
 			'triangle',
 		);
 	}
-	current.next = at + random(8, 11) + stretch;
+	current.next = at + (current.loop?.step ?? random(8, 11) + stretch);
+}
+
+function backgroundChords(current) {
+	const { ctx, settings } = current;
+	const step = 11.5 - 4 * (settings.variation / 100);
+	const loop = { step, period: step * chords.length, sources: [] };
+	const harmony = ctx.createGain();
+	harmony.connect(current.harmony);
+	const accents = ctx.createGain();
+	accents.gain.value = settings.variation / 50;
+	accents.connect(harmony);
+	const sequence = { ...current, loop, harmony, accents };
+	for (let i = 0; i < chords.length; i++) schedule(sequence);
+
+	return () => {
+		const now = ctx.currentTime;
+		harmony.gain.setTargetAtTime(0, now, 0.8);
+		for (const source of loop.sources) source.stop(now + 4);
+	};
+}
+
+function updateChords(current) {
+	if (current.fade || current !== session) return;
+	const mode = current.settings.waves ? 'off' : document.hidden ? 'loop' : 'live';
+	if (current.mode === mode) return;
+	current.mode = mode;
+	current.stopChords?.();
+	current.stopChords = undefined;
+	if (mode === 'off') return;
+	if (mode === 'loop') {
+		current.stopChords = backgroundChords(current);
+	} else {
+		schedule(current);
+		const timer = setInterval(() => {
+			try {
+				schedule(current);
+			} catch {
+				current.fail();
+			}
+		}, 400);
+		current.stopChords = () => clearInterval(timer);
+	}
 }
 
 function applySettings(current, fade = 0.045) {
@@ -166,20 +246,8 @@ function applySettings(current, fade = 0.045) {
 	accents.gain.setTargetAtTime(settings.variation / 50, now, 0.045);
 	pitch.offset.setTargetAtTime(settings.pitch * 100, now, 0.045);
 	harmony.gain.setTargetAtTime(settings.waves ? 0 : 1, now, 0.5);
-	if (settings.waves) {
-		current.waves ??= addWaves(current);
-		clearInterval(current.timer);
-		current.timer = undefined;
-	} else if (!current.timer) {
-		schedule(current);
-		current.timer = setInterval(() => {
-			try {
-				schedule(current);
-			} catch {
-				current.fail();
-			}
-		}, 400);
-	}
+	updateChords(current);
+	if (settings.waves) current.waves ??= addWaves(current);
 	if (current.waves) {
 		const { drone, surf, swells } = current.waves;
 		drone.gain.setTargetAtTime(settings.waves ? 1 : 0, now, 0.5);
@@ -208,6 +276,7 @@ async function start(settings, send) {
 	};
 
 	try {
+		current.previousType = setAudioType('playback');
 		const ctx = new Audio();
 		current.ctx = ctx;
 		await ctx.resume();
@@ -229,6 +298,14 @@ async function start(settings, send) {
 		current.pitch.offset.value = current.settings.pitch * 100;
 		current.pitch.start();
 		current.buffer = addAir(current);
+		current.onVisibility = () => {
+			try {
+				updateChords(current);
+			} catch {
+				current.fail();
+			}
+		};
+		document.addEventListener('visibilitychange', current.onVisibility);
 		applySettings(current, 0.25);
 		send({ domain: 'focus', action: 'started' });
 	} catch {
@@ -253,7 +330,8 @@ export function handle(command, send) {
 			session.fail();
 		}
 	} else if (action === 'stop' && mix) {
-		clearInterval(session.timer);
+		session.stopChords?.();
+		session.stopChords = undefined;
 		mix.gain.setTargetAtTime(0, ctx.currentTime, 0.035);
 		session.fade = setTimeout(() => {
 			dispose();
@@ -264,9 +342,11 @@ export function handle(command, send) {
 
 export function dispose() {
 	if (!session) return;
-	const { ctx, timer, fade } = session;
+	const { ctx, stopChords, fade, previousType, onVisibility } = session;
 	session = undefined;
-	clearInterval(timer);
+	stopChords?.();
 	clearTimeout(fade);
+	if (onVisibility) document.removeEventListener('visibilitychange', onVisibility);
 	if (ctx && ctx.state !== 'closed') void ctx.close().catch(() => {});
+	if (previousType && navigator.audioSession?.type === 'playback') setAudioType(previousType);
 }

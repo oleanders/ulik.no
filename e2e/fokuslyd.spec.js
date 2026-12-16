@@ -70,6 +70,36 @@ test('Fokuslyd plays real audio, switches sounds and closes on stop and navigati
 	await expect.poll(state).toBe('closed');
 });
 
+test('background chords keep playing for multiple cycles without timers or noise', async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		// Render 90 seconds on the audio clock without waiting for JavaScript timers.
+		window.AudioContext = class extends OfflineAudioContext {
+			constructor() {
+				super(1, 90 * 8000, 8000);
+				window.__audio = this;
+			}
+			async resume() {}
+		};
+	});
+	await page.goto('/projects/fokuslyd');
+	await page.getByRole('slider', { name: 'Bakgrunnsstøy' }).press('Home');
+	await page.getByRole('button', { name: 'Start lyd' }).click();
+	await expect(page.getByText('Spiller.', { exact: true })).toBeVisible();
+	const levels = await page.evaluate(async () => {
+		Object.defineProperty(document, 'hidden', { value: true });
+		document.dispatchEvent(new Event('visibilitychange'));
+		const audio = await window.__audio.startRendering();
+		const samples = audio.getChannelData(0);
+		return [24, 48, 72, 86].map((second) => {
+			const start = second * audio.sampleRate;
+			return Math.max(...samples.subarray(start, start + 4 * audio.sampleRate));
+		});
+	});
+	for (const level of levels) expect(level).toBeGreaterThan(0.001);
+});
+
 test('Fokuslyd keeps keyboard adjustments across playback and restart', async ({ page }) => {
 	await page.goto('/projects/fokuslyd');
 	const start = page.getByRole('button', { name: 'Start lyd' });
