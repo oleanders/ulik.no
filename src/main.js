@@ -7,6 +7,7 @@ import './styles/marble.css';
 import * as audio from './browser/audio.js';
 import * as falling from './browser/falling.js';
 import * as flow from './browser/flow.js';
+import * as focus from './browser/focus.js';
 import * as preview from './browser/preview.js';
 import * as tools from './browser/tools.js';
 
@@ -37,7 +38,7 @@ function historyEntry() {
 // The prerendered body remains available until this synchronous startup.
 document.body.replaceChildren();
 const app = window.Elm.Main.init({ flags: { version: __APP_VERSION__, prerender: false } });
-const adapters = { audio, flow, falling, tools, preview };
+const adapters = { audio, flow, focus, falling, tools, preview };
 let robot;
 let marble;
 let routeRevision = 0;

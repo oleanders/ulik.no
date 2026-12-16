@@ -15,6 +15,7 @@ const routes = [
 		'kule-bane',
 		'fall-haug',
 		'flyt-felt',
+		'fokuslyd',
 		'fonetisk-alfabet',
 		'prompt-lab',
 		'diff-tool',

@@ -1,4 +1,4 @@
-module Discovery exposing (Filter(..), Model, Msg, init, onward, subscriptions, update, viewCatalog, viewHome)
+module Discovery exposing (Filter(..), Model, Msg, init, onward, projectDate, subscriptions, update, viewCatalog, viewHome)
 
 import Html exposing (..)
 import Html.Attributes exposing (..)
@@ -110,6 +110,15 @@ surprise excluded =
     button [ class "surprise", type_ "button", onClick (Surprise excluded) ] [ text "Overrask meg" ]
 
 
+projectDate : Project -> Html msg
+projectDate project =
+    let
+        date =
+            String.left 10 project.addedAt
+    in
+    time [ datetime date ] [ text (String.split "-" date |> List.reverse |> String.join ".") ]
+
+
 card : Project -> Html msg
 card project =
     a [ class "project-card card", href (Projects.href project.id) ]
@@ -142,13 +151,16 @@ card project =
         , div [ class "body" ]
             [ div [ class "meta" ]
                 [ span [] [ text (Projects.categoryLabel project.category) ]
+                , projectDate project
+                ]
+            , div [ class "card-title" ]
+                [ h2 [] [ text project.title ]
                 , if project.status == Active then
                     text ""
 
                   else
                     span [ class "status" ] [ text "Under arbeid" ]
                 ]
-            , h2 [] [ text project.title ]
             , p [] [ text project.hook ]
             , div [ class "foot" ] [ span [] [ text project.interaction ], span [ class "arrow", attribute "aria-hidden" "true" ] [ text "↗" ] ]
             ]
@@ -208,8 +220,8 @@ viewHome model =
                 ]
             ]
         , section [ class "discovery", attribute "aria-labelledby" "discovery-title" ]
-            [ div [ class "section-head" ] [ div [] [ p [ class "prompt" ] [ text "$ ls ./muligheter" ], h2 [ id "discovery-title" ] [ text "Hvor vil du begynne?" ] ], a [ href "/projects" ] [ text "Hele katalogen →" ] ]
-            , div [ class "project-grid" ] (List.map (Projects.byId >> card) [ Projects.Marble, Projects.Morse, Projects.Diff ])
+            [ div [ class "section-head" ] [ div [] [ p [ class "prompt" ] [ text "$ ls -t ./muligheter" ], h2 [ id "discovery-title" ] [ text "Nyeste prosjekter" ] ], a [ href "/projects" ] [ text "Hele katalogen →" ] ]
+            , div [ class "project-grid" ] (Projects.newestFirst |> List.filter (\project -> project.status == Active) |> List.take 3 |> List.map card)
             , p [ class "note" ] [ text "Ingen konto. Bare nysgjerrighet." ]
             ]
         ]
@@ -219,7 +231,7 @@ viewCatalog : Model -> Html Msg
 viewCatalog model =
     let
         visible =
-            List.filter (\project -> model.filter == All || model.filter == Category project.category) Projects.all
+            List.filter (\project -> model.filter == All || model.filter == Category project.category) Projects.newestFirst
 
         label filter =
             case filter of

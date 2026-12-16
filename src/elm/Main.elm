@@ -11,6 +11,7 @@ import Json.Encode as Encode
 import Pages.Diff as Diff
 import Pages.Falling as Falling
 import Pages.Flow as Flow
+import Pages.Focus as Focus
 import Pages.Illusions as Illusions
 import Pages.Marble as Marble
 import Pages.Morse as Morse
@@ -37,6 +38,7 @@ type Page
     | PlaceholderPage
     | NotFoundPage
     | FlowPage Flow.Model
+    | FocusPage Focus.Model
     | MarblePage Marble.Model
     | RobotPage Robot.Model
     | FallingPage Falling.Model
@@ -70,6 +72,7 @@ type Msg
     | DiscoveryMsg Discovery.Msg
     | DeployMsg Deploy.Msg
     | FlowMsg Flow.Msg
+    | FocusMsg Focus.Msg
     | MarbleMsg Marble.Msg
     | RobotMsg Robot.Msg
     | FallingMsg Falling.Msg
@@ -163,6 +166,9 @@ initPage route url =
                 Projects.Flow ->
                     Flow.init (Url.toString url) |> Tuple.mapBoth FlowPage (Cmd.map FlowMsg)
 
+                Projects.Focus ->
+                    Focus.init |> Tuple.mapBoth FocusPage (Cmd.map FocusMsg)
+
                 Projects.Marble ->
                     Marble.init |> Tuple.mapBoth MarblePage (Cmd.map MarbleMsg)
 
@@ -248,6 +254,13 @@ update msg model =
             in
             ( { model | page = FlowPage page }, Cmd.map FlowMsg cmd )
 
+        ( FocusMsg childMsg, FocusPage childModel ) ->
+            let
+                ( page, cmd ) =
+                    Focus.update childMsg childModel
+            in
+            ( { model | page = FocusPage page }, Cmd.map FocusMsg cmd )
+
         ( MarbleMsg childMsg, MarblePage childModel ) ->
             let
                 ( page, cmd ) =
@@ -318,6 +331,9 @@ subscriptions model =
             FlowPage page ->
                 Sub.map FlowMsg (Flow.subscriptions page)
 
+            FocusPage page ->
+                Sub.map FocusMsg (Focus.subscriptions page)
+
             MarblePage page ->
                 Sub.map MarbleMsg (Marble.subscriptions page)
 
@@ -381,7 +397,10 @@ view model =
                 [ viewPage model
                 , case model.route of
                     Project id _ ->
-                        Html.map DiscoveryMsg (Discovery.onward id)
+                        div []
+                            [ p [ class "project-date" ] [ text "Lagt til ", Discovery.projectDate (Projects.byId id) ]
+                            , Html.map DiscoveryMsg (Discovery.onward id)
+                            ]
 
                     _ ->
                         text ""
@@ -426,6 +445,9 @@ viewPage model =
 
         FlowPage page ->
             Html.map FlowMsg (Flow.view page)
+
+        FocusPage page ->
+            Html.map FocusMsg (Focus.view page)
 
         MarblePage page ->
             Html.map MarbleMsg (Marble.view page)
