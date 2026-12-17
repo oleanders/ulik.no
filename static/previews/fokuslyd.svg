@@ -1,5 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 160">
   <title>fokus≠lyd</title>
+  <style>
+    #playing:target .aqua { animation: swell 16s ease-in-out infinite; }
+    #playing:target .blue { animation: swell 21s ease-in-out infinite reverse; }
+
+    @keyframes swell {
+      33% { transform: translateX(-13px) skewX(16deg) scale(1.03, .8); }
+      67% { transform: translateX(-3px) skewX(-12deg) scale(1, 1.12); }
+    }
+  </style>
   <defs>
     <radialGradient id="sky" cx="53%" cy="44%" r="54%">
       <stop stop-color="#1b6769"/>
@@ -28,6 +37,11 @@
       <use href="#wave" transform="skewX(15) scale(1 .79)"/>
       <use href="#wave" transform="skewX(20) scale(1 .72)"/>
     </g>
+    <g id="waves">
+      <use href="#ribbon"/>
+      <use href="#ribbon" transform="translate(0 4) skewX(22) scale(1 .67)" opacity=".75"/>
+      <use href="#ribbon" transform="translate(0 8) skewX(42) scale(1 .46)" opacity=".5"/>
+    </g>
   </defs>
   <path fill="url(#sky)" d="M0 0H360V160H0z"/>
   <g fill="#bcffed">
@@ -43,16 +57,12 @@
     <circle cx="191" cy="65" r="43"/>
     <circle cx="191" cy="65" r="55"/>
   </g>
-  <g fill="none" stroke-width=".52">
+  <g id="playing" fill="none" stroke-width=".52">
     <g transform="translate(0 85)" stroke="url(#aqua)">
-      <use href="#ribbon"/>
-      <use href="#ribbon" transform="translate(0 4) skewX(22) scale(1 .67)" opacity=".75"/>
-      <use href="#ribbon" transform="translate(0 8) skewX(42) scale(1 .46)" opacity=".5"/>
+      <use href="#waves" class="aqua"/>
     </g>
     <g transform="translate(380 99) scale(-1 1.12)" stroke="url(#blue)">
-      <use href="#ribbon"/>
-      <use href="#ribbon" transform="translate(0 4) skewX(22) scale(1 .67)" opacity=".75"/>
-      <use href="#ribbon" transform="translate(0 8) skewX(42) scale(1 .46)" opacity=".5"/>
+      <use href="#waves" class="blue"/>
     </g>
   </g>
 </svg>
