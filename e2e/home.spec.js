@@ -1,15 +1,17 @@
 import { expect, test } from '@playwright/test';
 
-test('homepage invites discovery with an interactive preview and selected projects', async ({
+test('homepage invites discovery with an interactive preview and the newest projects', async ({
 	page,
 }, testInfo) => {
 	await page.goto('/');
 	await expect(page.getByRole('heading', { name: 'ulik.no', exact: true })).toBeVisible();
 	await expect(page.getByText('ulik alt annet.')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Lek med flyt≠felt' })).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'fall≠ned' })).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'morse≠kode' })).toBeVisible();
-	await expect(page.getByRole('heading', { name: 'tekst≠diff' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'kule≠bane' })).toBeVisible();
+	const marbleImage = page.getByAltText('Glasskula ved starten av metallbanen');
+	await expect(marbleImage).toHaveAttribute('src', '/previews/kule-bane-start.webp');
+	await expect.poll(() => marbleImage.evaluate((image) => image.naturalWidth)).toBe(720);
+	await expect(page.locator('.project-card h2')).toHaveText(['fokus≠lyd', 'kule≠bane', 'bom≠feil']);
 	await expect(page.getByRole('button', { name: 'Pause bevegelse' })).toBeEnabled();
 	await page.screenshot({ path: testInfo.outputPath('home-desktop.png'), fullPage: true });
 	await page.getByRole('button', { name: 'Pause bevegelse' }).click();
@@ -26,19 +28,40 @@ test('homepage invites discovery with an interactive preview and selected projec
 });
 test('catalog filters and resets without losing project links', async ({ page }) => {
 	await page.goto('/projects');
-	await expect(page.getByRole('status')).toContainText('Viser 10 av 10');
+	await expect(page.getByRole('status')).toContainText('Viser 12 av 12');
+	const dates = page.locator('.project-card time');
+	await expect(dates).toHaveText([
+		'15.12.2026',
+		'18.11.2026',
+		'04.10.2026',
+		'04.10.2026',
+		'13.08.2026',
+		'02.06.2026',
+		'21.05.2026',
+		'21.05.2026',
+		'18.05.2026',
+		'18.05.2026',
+		'18.05.2026',
+		'18.05.2026',
+	]);
 	await page.getByRole('button', { name: 'Generativ kunst' }).click();
+	await expect(dates).toHaveText(['15.12.2026', '04.10.2026', '18.05.2026']);
 	await expect(page.getByRole('heading', { name: 'flyt≠felt' })).toBeVisible();
-	await expect(page.getByRole('status')).toContainText('Viser 2 av 10');
+	await expect(page.getByRole('link', { name: /fokus≠lyd/ })).toHaveAttribute(
+		'href',
+		'/projects/fokuslyd',
+	);
+	await expect(page.getByRole('status')).toContainText('Viser 3 av 12');
 	await page.getByRole('button', { name: 'Små verktøy' }).press('Enter');
 	await expect(page.getByRole('heading', { name: 'prompt≠lab' })).toBeVisible();
-	await expect(page.getByRole('status')).toContainText('Viser 3 av 10');
+	await expect(page.getByRole('status')).toContainText('Viser 3 av 12');
 	await page.getByRole('button', { name: 'Alle', exact: true }).click();
-	await expect(page.getByRole('status')).toContainText('Viser 10 av 10');
+	await expect(page.getByRole('status')).toContainText('Viser 12 av 12');
 });
 test('project pages offer active onward routes and catalog navigation', async ({ page }) => {
 	await page.goto('/projects/prompt-lab');
 	await expect(page.getByRole('heading', { name: 'Under konstruksjon' })).toBeVisible();
+	await expect(page.locator('.project-date time')).toHaveAttribute('datetime', '2026-05-18');
 	const onward = page.getByRole('navigation', { name: 'Utforsk videre' });
 	await expect(onward).toBeVisible();
 	await onward.getByRole('link', { name: /I samme spor/ }).click();
@@ -99,6 +122,7 @@ test('homepage preview stops drawing while paused and off screen', async ({ page
 	await page.goto('/');
 	const canvas = page.locator('canvas');
 	await page.getByRole('button', { name: 'Pause bevegelse' }).click();
+	await expect(page.getByRole('button', { name: 'Start bevegelse' })).toBeVisible();
 	const still = await canvas.evaluate((element) => element.toDataURL());
 	await page.waitForTimeout(150);
 	expect(await canvas.evaluate((element) => element.toDataURL())).toBe(still);

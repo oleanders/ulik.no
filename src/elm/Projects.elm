@@ -1,11 +1,13 @@
-module Projects exposing (Category(..), Id(..), Project, Status(..), all, byId, categoryLabel, fromSlug, href, onward, slug, surpriseCandidates)
+module Projects exposing (Category(..), Id(..), Project, Status(..), all, byId, categoryLabel, fromSlug, href, newestFirst, onward, slug, surpriseCandidates)
 
 
 type Id
     = Illusion
+    | Marble
     | Robot
     | Falling
     | Flow
+    | Focus
     | Nato
     | Prompt
     | Diff
@@ -27,6 +29,7 @@ type Status
 
 type alias Project =
     { id : Id
+    , addedAt : String
     , category : Category
     , hook : String
     , interaction : String
@@ -37,10 +40,24 @@ type alias Project =
     }
 
 
+
+-- First working version on main (Oslo time), or the date added for unpublished projects.
+
+
 all : List Project
 all =
-    [ { id = NearMiss, category = Play, hook = "Bom så vidt du kan.", interaction = "Ett trykk · presisjon", title = "bom≠feil", description = "Skyt forbi. Jo nærmere du bommer, desto mer får du. Treffer du, er runden over.", tags = [ "spill", "presisjon", "ett trykk" ], status = Active }
+    [ { id = NearMiss
+      , addedAt = "2026-10-04T17:50:24"
+      , category = Play
+      , hook = "Bom så vidt du kan."
+      , interaction = "Ett trykk · presisjon"
+      , title = "bom≠feil"
+      , description = "Skyt forbi. Jo nærmere du bommer, desto mer får du. Treffer du, er runden over."
+      , tags = [ "spill", "presisjon", "ett trykk" ]
+      , status = Active
+      }
     , { id = Illusion
+      , addedAt = "2026-10-04T13:01:07"
       , category = Art
       , hook = "Ser ulikt ut. Er helt likt."
       , interaction = "Se · dra · avslør"
@@ -49,7 +66,18 @@ all =
       , tags = [ "illusjon", "persepsjon", "interaksjon" ]
       , status = Active
       }
+    , { id = Marble
+      , addedAt = "2026-11-18T20:16:52"
+      , category = Play
+      , hook = "Tre biter. Bare slipp kula."
+      , interaction = "Trykk · bytt · 3D"
+      , title = "kule≠bane"
+      , description = "En ferdig kulebane med skinnende skinner. Bytt svinger, spiraler og hopp med ett trykk."
+      , tags = [ "three.js", "3d", "kulebane" ]
+      , status = Active
+      }
     , { id = Robot
+      , addedAt = "2026-05-21T08:29:38"
       , category = Play
       , hook = "To hjul. Din kontroll."
       , interaction = "Tastatur · 3D"
@@ -59,6 +87,7 @@ all =
       , status = Active
       }
     , { id = Falling
+      , addedAt = "2026-05-18T21:59:52"
       , category = Play
       , hook = "Hva om hele siden ga etter?"
       , interaction = "Trykk · kaos"
@@ -68,6 +97,7 @@ all =
       , status = Active
       }
     , { id = Flow
+      , addedAt = "2026-05-18T20:33:41"
       , category = Art
       , hook = "Et lite dytt. Et helt nytt mønster."
       , interaction = "Peker / berøring"
@@ -76,7 +106,18 @@ all =
       , tags = [ "canvas", "generativ", "animasjon" ]
       , status = Active
       }
+    , { id = Focus
+      , addedAt = "2026-12-15"
+      , category = Art
+      , hook = "Et rolig lydlandskap som aldri spiller helt likt."
+      , interaction = "Lytt · juster volum"
+      , title = "fokus≠lyd"
+      , description = "Myke akkorder, et lavt sus og enkelte lyse toner. Lydbildet endrer seg mens du lytter."
+      , tags = [ "lyd", "generativ", "fokus" ]
+      , status = Active
+      }
     , { id = Nato
+      , addedAt = "2026-06-02T21:19:35"
       , category = Play
       , hook = "Hør ordet. Finn bokstaven."
       , interaction = "Lyd · tastatur"
@@ -86,6 +127,7 @@ all =
       , status = Active
       }
     , { id = Prompt
+      , addedAt = "2026-05-18T19:25:19"
       , category = Tools
       , hook = "Et laboratorium under bygging."
       , interaction = "Kommer snart"
@@ -95,6 +137,7 @@ all =
       , status = UnderConstruction
       }
     , { id = Diff
+      , addedAt = "2026-05-18T20:45:09"
       , category = Tools
       , hook = "Finn det som ikke er likt."
       , interaction = "Lim inn · sammenlign"
@@ -104,6 +147,7 @@ all =
       , status = Active
       }
     , { id = Screen
+      , addedAt = "2026-05-21T08:34:36"
       , category = Tools
       , hook = "Se hva nettleseren kan dele."
       , interaction = "Skjerm · lokal visning"
@@ -113,6 +157,7 @@ all =
       , status = Active
       }
     , { id = Morse
+      , addedAt = "2026-08-13T14:09:48"
       , category = Play
       , hook = "Prikk. Strek. Knekk koden."
       , interaction = "Lyd · berøring / tastatur"
@@ -124,6 +169,11 @@ all =
     ]
 
 
+newestFirst : List Project
+newestFirst =
+    List.sortBy .addedAt all |> List.reverse
+
+
 slug : Id -> String
 slug id =
     case id of
@@ -133,6 +183,9 @@ slug id =
         Illusion ->
             "lik-lik"
 
+        Marble ->
+            "kule-bane"
+
         Robot ->
             "robot-tohjul"
 
@@ -141,6 +194,9 @@ slug id =
 
         Flow ->
             "flyt-felt"
+
+        Focus ->
+            "fokuslyd"
 
         Nato ->
             "fonetisk-alfabet"
@@ -165,7 +221,7 @@ fromSlug value =
 
 byId : Id -> Project
 byId id =
-    all |> List.filter (\project -> project.id == id) |> List.head |> Maybe.withDefault { id = Prompt, category = Tools, hook = "", interaction = "", title = "prompt≠lab", description = "", tags = [], status = UnderConstruction }
+    all |> List.filter (\project -> project.id == id) |> List.head |> Maybe.withDefault { id = Prompt, addedAt = "", category = Tools, hook = "", interaction = "", title = "prompt≠lab", description = "", tags = [], status = UnderConstruction }
 
 
 href : Id -> String

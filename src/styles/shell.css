@@ -37,6 +37,13 @@ button {
 		text-shadow: 0 0 24px color-mix(in srgb, var(--color-primary) 35%, transparent);
 	}
 
+	.project-date {
+		margin: 1rem 0 0;
+		font-size: 0.8rem;
+		color: var(--color-text-soft);
+		text-align: right;
+	}
+
 	.logo:hover {
 		color: var(--color-secondary);
 	}
@@ -354,6 +361,7 @@ button {
 	}
 
 	.meta,
+	.card-title,
 	.foot {
 		display: flex;
 		justify-content: space-between;
@@ -361,10 +369,15 @@ button {
 		gap: 0.75rem;
 	}
 
-	.meta {
+	.meta,
+	.card-title {
 		color: var(--color-secondary);
 		font-size: 0.7rem;
 		flex-wrap: wrap;
+	}
+
+	time {
+		color: var(--color-text-soft);
 	}
 
 	h2,

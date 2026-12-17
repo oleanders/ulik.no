@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 160">
+  <title>fokus≠lyd</title>
+  <defs>
+    <radialGradient id="sky" cx="53%" cy="44%" r="54%">
+      <stop stop-color="#1b6769"/>
+      <stop offset=".54" stop-color="#10343e"/>
+      <stop offset="1" stop-color="#0c1a20"/>
+    </radialGradient>
+    <linearGradient id="moon" x2="0" y2="1">
+      <stop stop-color="#deffed"/>
+      <stop offset="1" stop-color="#6edbd5" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="aqua">
+      <stop stop-color="#2097c6"/>
+      <stop offset=".43" stop-color="#83ffd0"/>
+      <stop offset="1" stop-color="#28dace"/>
+    </linearGradient>
+    <linearGradient id="blue">
+      <stop stop-color="#45eac8"/>
+      <stop offset=".56" stop-color="#46c9ff"/>
+      <stop offset="1" stop-color="#8486ff"/>
+    </linearGradient>
+    <path id="wave" d="M-5 0 C45 -6 65 45 109 2 S160 -50 200 -3 S258 33 292 0 S336 -14 385 0"/>
+    <g id="ribbon">
+      <use href="#wave"/>
+      <use href="#wave" transform="skewX(5) scale(1 .93)"/>
+      <use href="#wave" transform="skewX(10) scale(1 .86)"/>
+      <use href="#wave" transform="skewX(15) scale(1 .79)"/>
+      <use href="#wave" transform="skewX(20) scale(1 .72)"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H360V160H0z"/>
+  <g fill="#bcffed">
+    <circle cx="75" cy="65" r=".65"/><circle cx="132" cy="32" r=".8"/>
+    <circle cx="218" cy="17" r=".55"/><circle cx="241" cy="58" r=".7"/>
+    <circle cx="277" cy="27" r=".9"/><circle cx="305" cy="50" r=".55"/>
+    <circle cx="106" cy="48" r=".4"/><circle cx="293" cy="61" r=".45"/>
+    <circle cx="160" cy="18" r=".35"/><circle cx="258" cy="40" r=".4"/>
+  </g>
+  <circle cx="191" cy="65" r="30" fill="url(#moon)"/>
+  <g fill="none" stroke="#86eddf" stroke-width=".35" opacity=".3">
+    <circle cx="191" cy="65" r="35"/>
+    <circle cx="191" cy="65" r="43"/>
+    <circle cx="191" cy="65" r="55"/>
+  </g>
+  <g fill="none" stroke-width=".52">
+    <g transform="translate(0 85)" stroke="url(#aqua)">
+      <use href="#ribbon"/>
+      <use href="#ribbon" transform="translate(0 4) skewX(22) scale(1 .67)" opacity=".75"/>
+      <use href="#ribbon" transform="translate(0 8) skewX(42) scale(1 .46)" opacity=".5"/>
+    </g>
+    <g transform="translate(380 99) scale(-1 1.12)" stroke="url(#blue)">
+      <use href="#ribbon"/>
+      <use href="#ribbon" transform="translate(0 4) skewX(22) scale(1 .67)" opacity=".75"/>
+      <use href="#ribbon" transform="translate(0 8) skewX(42) scale(1 .46)" opacity=".5"/>
+    </g>
+  </g>
+</svg>

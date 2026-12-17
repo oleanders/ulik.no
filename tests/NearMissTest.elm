@@ -1,7 +1,7 @@
 module NearMissTest exposing (tests)
 
 import Expect
-import Pages.NearMiss as Game exposing (Msg(..), Phase(..))
+import NearMiss.Page as Game exposing (Msg(..), Phase(..))
 import Test exposing (Test, describe, test)
 
 
