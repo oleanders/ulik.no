@@ -18,6 +18,12 @@
 		mask-composite: intersect;
 	}
 
+	@media (prefers-reduced-motion: no-preference) {
+		&.playing::before {
+			background-image: url("/previews/fokuslyd.svg#playing");
+		}
+	}
+
 	.player {
 		position: relative;
 		max-width: 26rem;
