@@ -227,6 +227,29 @@ test('Fokuslyd keeps keyboard adjustments across playback and restart', async ({
 test.describe('mobile mixer', () => {
 	test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
 
+	test('waves move only during playback with motion enabled', async ({ page }) => {
+		await page.goto('/projects/fokuslyd');
+		const { x, y, width } = await page.locator('.focus-page').boundingBox();
+		const clip = { x, y: y + 50, width, height: 90 };
+		const waves = () => page.screenshot({ clip });
+		const idle = await waves();
+		const wavesAtRest = async () => (await waves()).equals(idle);
+
+		await page.getByRole('button', { name: 'Start lyd' }).tap();
+		await expect(page.getByRole('status')).toHaveText('Spiller.');
+		const playing = await waves();
+		await expect.poll(async () => (await waves()).equals(playing)).toBe(false);
+
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await expect.poll(wavesAtRest).toBe(true);
+		await page.emulateMedia({ reducedMotion: 'no-preference' });
+		await expect.poll(wavesAtRest).toBe(false);
+
+		await page.getByRole('button', { name: 'Stopp lyd' }).tap();
+		await expect(page.getByRole('status')).toHaveText('Lyd stoppet.');
+		await expect.poll(wavesAtRest).toBe(true);
+	});
+
 	test('the volume fader increases upwards with keys and touch', async ({ page }) => {
 		await page.goto('/projects/fokuslyd');
 		const volume = page.getByRole('slider', { name: 'Volum' });
