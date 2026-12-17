@@ -10,6 +10,7 @@ import './projects/Diff/diff.css';
 import './projects/Screen/screen.css';
 import './projects/Illusions/illusions.css';
 import './projects/Marble/marble.css';
+import './projects/NearMiss/near-miss.css';
 import * as audio from './browser/audio.js';
 import * as preview from './browser/preview.js';
 import * as tools from './browser/tools.js';
@@ -69,6 +70,12 @@ app.ports.send.subscribe((command) => {
 			requestAnimationFrame(() => {
 				if (revision === routeRevision) window.scrollTo(...position);
 			});
+		});
+		return;
+	}
+	if (command.domain === 'nearMiss') {
+		app.ports.receive.send({
+			nearMissReducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
 		});
 		return;
 	}

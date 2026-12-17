@@ -13,6 +13,7 @@ type Id
     | Diff
     | Screen
     | Morse
+    | NearMiss
 
 
 type Category
@@ -45,7 +46,17 @@ type alias Project =
 
 all : List Project
 all =
-    [ { id = Illusion
+    [ { id = NearMiss
+      , addedAt = "2026-10-04T17:50:24"
+      , category = Play
+      , hook = "Bom så vidt du kan."
+      , interaction = "Ett trykk · presisjon"
+      , title = "bom≠feil"
+      , description = "Skyt forbi. Jo nærmere du bommer, desto mer får du. Treffer du, er runden over."
+      , tags = [ "spill", "presisjon", "ett trykk" ]
+      , status = Active
+      }
+    , { id = Illusion
       , addedAt = "2026-10-04T13:01:07"
       , category = Art
       , hook = "Ser ulikt ut. Er helt likt."
@@ -166,6 +177,9 @@ newestFirst =
 slug : Id -> String
 slug id =
     case id of
+        NearMiss ->
+            "bom-feil"
+
         Illusion ->
             "lik-lik"
 

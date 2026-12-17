@@ -16,6 +16,7 @@ import Json.Encode as Encode
 import Marble.Page as Marble
 import Morse.Page as Morse
 import Nato.Page as Nato
+import NearMiss.Page as NearMiss
 import Ports
 import Projects
 import Robot.Page as Robot
@@ -47,6 +48,7 @@ type Page
     | DiffPage Diff.Model
     | ScreenPage Screen.Model
     | IllusionsPage Illusions.Model
+    | NearMissPage NearMiss.Model
 
 
 type alias Flags =
@@ -81,6 +83,7 @@ type Msg
     | DiffMsg Diff.Msg
     | ScreenMsg Screen.Msg
     | IllusionsMsg Illusions.Msg
+    | NearMissMsg NearMiss.Msg
 
 
 main : Program Flags Model Msg
@@ -160,6 +163,9 @@ initPage route url =
 
         Project id subpage ->
             case id of
+                Projects.NearMiss ->
+                    NearMiss.init |> Tuple.mapBoth NearMissPage (Cmd.map NearMissMsg)
+
                 Projects.Prompt ->
                     ( PlaceholderPage, Cmd.none )
 
@@ -310,6 +316,13 @@ update msg model =
             in
             ( { model | page = ScreenPage page }, Cmd.map ScreenMsg cmd )
 
+        ( NearMissMsg childMsg, NearMissPage childModel ) ->
+            let
+                ( page, cmd ) =
+                    NearMiss.update childMsg childModel
+            in
+            ( { model | page = NearMissPage page }, Cmd.map NearMissMsg cmd )
+
         ( IllusionsMsg childMsg, IllusionsPage childModel ) ->
             let
                 ( page, cmd ) =
@@ -354,6 +367,9 @@ subscriptions model =
 
             ScreenPage page ->
                 Sub.map ScreenMsg (Screen.subscriptions page)
+
+            NearMissPage page ->
+                Sub.map NearMissMsg (NearMiss.subscriptions page)
 
             IllusionsPage page ->
                 Sub.map IllusionsMsg (Illusions.subscriptions page)
@@ -469,6 +485,9 @@ viewPage model =
 
         ScreenPage page ->
             Html.map ScreenMsg (Screen.view page)
+
+        NearMissPage page ->
+            Html.map NearMissMsg (NearMiss.view page)
 
         IllusionsPage page ->
             Html.map IllusionsMsg (Illusions.view page)

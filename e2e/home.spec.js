@@ -11,7 +11,7 @@ test('homepage invites discovery with an interactive preview and the newest proj
 	const marbleImage = page.getByAltText('Glasskula ved starten av metallbanen');
 	await expect(marbleImage).toHaveAttribute('src', '/previews/kule-bane-start.webp');
 	await expect.poll(() => marbleImage.evaluate((image) => image.naturalWidth)).toBe(720);
-	await expect(page.locator('.project-card h2')).toHaveText(['fokus≠lyd', 'kule≠bane', 'lik≠lik']);
+	await expect(page.locator('.project-card h2')).toHaveText(['fokus≠lyd', 'kule≠bane', 'bom≠feil']);
 	await expect(page.getByRole('button', { name: 'Pause bevegelse' })).toBeEnabled();
 	await page.screenshot({ path: testInfo.outputPath('home-desktop.png'), fullPage: true });
 	await page.getByRole('button', { name: 'Pause bevegelse' }).click();
@@ -28,11 +28,12 @@ test('homepage invites discovery with an interactive preview and the newest proj
 });
 test('catalog filters and resets without losing project links', async ({ page }) => {
 	await page.goto('/projects');
-	await expect(page.getByRole('status')).toContainText('Viser 11 av 11');
+	await expect(page.getByRole('status')).toContainText('Viser 12 av 12');
 	const dates = page.locator('.project-card time');
 	await expect(dates).toHaveText([
 		'15.12.2026',
 		'18.11.2026',
+		'04.10.2026',
 		'04.10.2026',
 		'13.08.2026',
 		'02.06.2026',
@@ -50,12 +51,12 @@ test('catalog filters and resets without losing project links', async ({ page })
 		'href',
 		'/projects/fokuslyd',
 	);
-	await expect(page.getByRole('status')).toContainText('Viser 3 av 11');
+	await expect(page.getByRole('status')).toContainText('Viser 3 av 12');
 	await page.getByRole('button', { name: 'Små verktøy' }).press('Enter');
 	await expect(page.getByRole('heading', { name: 'prompt≠lab' })).toBeVisible();
-	await expect(page.getByRole('status')).toContainText('Viser 3 av 11');
+	await expect(page.getByRole('status')).toContainText('Viser 3 av 12');
 	await page.getByRole('button', { name: 'Alle', exact: true }).click();
-	await expect(page.getByRole('status')).toContainText('Viser 11 av 11');
+	await expect(page.getByRole('status')).toContainText('Viser 12 av 12');
 });
 test('project pages offer active onward routes and catalog navigation', async ({ page }) => {
 	await page.goto('/projects/prompt-lab');
