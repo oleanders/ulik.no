@@ -38,7 +38,13 @@ function historyEntry() {
 // The prerendered body remains available until this synchronous startup.
 document.body.replaceChildren();
 const app = window.Elm.Main.init({ flags: { version: __APP_VERSION__, prerender: false } });
-const adapters = { audio, flow, focus, falling, tools, preview };
+app.ports.focusStart.subscribe((plan) => focus.start(plan, app.ports.focusEvent.send));
+app.ports.focusConfigure.subscribe(focus.configure);
+app.ports.focusSetMix.subscribe((mix) => focus.configure({ mix }));
+app.ports.focusQueue.subscribe(focus.queue);
+app.ports.focusStop.subscribe(focus.stop);
+
+const adapters = { audio, flow, falling, tools, preview };
 let robot;
 let marble;
 let routeRevision = 0;
@@ -48,6 +54,7 @@ app.ports.send.subscribe((command) => {
 		currentEntry = historyEntry();
 		const position = command.scrollToTop ? [0, 0] : scrollPositions.get(currentEntry) || [0, 0];
 		for (const adapter of Object.values(adapters)) adapter.dispose();
+		focus.dispose();
 		robot?.dispose();
 		marble?.dispose();
 		requestAnimationFrame(() => {

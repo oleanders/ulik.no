@@ -1,12 +1,13 @@
-module Pages.Focus exposing (Control(..), Model, Msg(..), Playback(..), Sound(..), init, subscriptions, update, view)
+module Pages.Focus exposing (Control(..), Model, Msg(..), Playback(..), init, subscriptions, update, view)
 
+import Focus.Chords as Chords
+import Focus.Ports as Audio
+import Focus.Sound exposing (Sound(..), mix, variation)
 import Html exposing (Html, button, div, h1, input, label, p, section, small, span, text)
 import Html.Attributes as Attr exposing (attribute, class, classList, disabled, for, id, type_, value)
 import Html.Events exposing (onCheck, onClick, onInput)
-import Json.Decode as Decode
-import Json.Encode as Encode
-import Ports
 import Projects
+import Random
 
 
 type Playback
@@ -16,13 +17,15 @@ type Playback
     | Stopping
 
 
-type Sound
-    = Chords
-    | Waves
-
-
 type alias Model =
-    { playback : Playback, sound : Sound, volume : Int, noise : Int, variation : Int, pitch : Int }
+    { playback : Playback
+    , sound : Sound
+    , volume : Int
+    , noise : Int
+    , variation : Int
+    , pitch : Int
+    , cursor : Chords.Cursor
+    }
 
 
 type Control
@@ -36,107 +39,167 @@ type Msg
     = Toggle
     | Choose Sound
     | Change Control String
-    | Received Decode.Value
+    | Seeded Random.Seed
+    | AudioEvent String
 
 
 init : ( Model, Cmd Msg )
 init =
-    ( { playback = Idle "Klar til å spille.", sound = Chords, volume = 80, noise = 25, variation = 50, pitch = 0 }, Cmd.none )
-
-
-command : String -> Model -> Cmd Msg
-command action model =
-    Ports.send
-        (Encode.object
-            [ ( "domain", Encode.string "focus" )
-            , ( "action", Encode.string action )
-            , ( "waves", Encode.bool (model.sound == Waves) )
-            , ( "volume", Encode.int model.volume )
-            , ( "noise", Encode.int model.noise )
-            , ( "variation", Encode.int model.variation )
-            , ( "pitch", Encode.int model.pitch )
-            ]
-        )
+    ( { playback = Idle "Klar til å spille."
+      , sound = Chords
+      , volume = 80
+      , noise = 25
+      , variation = 50
+      , pitch = 0
+      , cursor = Chords.begin (Random.initialSeed 0)
+      }
+    , Random.generate Seeded Random.independentSeed
+    )
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
     case msg of
         Toggle ->
+            toggle model
+
+        Choose sound ->
+            configure { model | sound = sound }
+
+        Change control raw ->
+            change control raw model
+
+        Seeded seed ->
             case model.playback of
                 Idle _ ->
-                    ( { model | playback = Starting }, command "start" model )
-
-                Playing ->
-                    ( { model | playback = Stopping }, command "stop" model )
+                    ( { model | cursor = Chords.begin seed }, Cmd.none )
 
                 _ ->
                     ( model, Cmd.none )
 
-        Choose sound ->
-            let
-                next =
-                    { model | sound = sound }
-            in
-            ( next, command "configure" next )
+        AudioEvent action ->
+            onAudioEvent action model
 
-        Change control raw ->
-            case String.toInt raw of
-                Nothing ->
-                    ( model, Cmd.none )
 
-                Just number ->
-                    let
-                        ( low, high ) =
-                            limits control
+toggle : Model -> ( Model, Cmd Msg )
+toggle model =
+    case model.playback of
+        Idle _ ->
+            ( { model | playback = Starting }, Audio.start (mix model) (sequence model) )
 
-                        level =
-                            clamp low high number
+        Playing ->
+            ( { model | playback = Stopping }, Audio.stop )
 
-                        next =
-                            case control of
-                                Volume ->
-                                    { model | volume = level }
+        _ ->
+            ( model, Cmd.none )
 
-                                Noise ->
-                                    { model | noise = level }
 
-                                Variation ->
-                                    { model | variation = level }
+sequence : Model -> Maybe Chords.Plan
+sequence model =
+    case model.sound of
+        Chords ->
+            Just (Chords.plan (variation model) model.cursor)
 
-                                Pitch ->
-                                    { model | pitch = level }
-                    in
-                    ( next, command "configure" next )
+        Waves ->
+            Nothing
 
-        Received raw ->
-            let
-                event =
-                    Decode.map2 Tuple.pair (Decode.field "domain" Decode.string) (Decode.field "action" Decode.string)
 
-                playback =
-                    case ( model.playback, Decode.decodeValue event raw ) of
-                        ( Starting, Ok ( "focus", "started" ) ) ->
-                            Playing
+change : Control -> String -> Model -> ( Model, Cmd Msg )
+change control raw model =
+    let
+        ( low, high ) =
+            limits control
+    in
+    case String.toInt raw of
+        Nothing ->
+            ( model, Cmd.none )
 
-                        ( Stopping, Ok ( "focus", "stopped" ) ) ->
-                            Idle "Lyd stoppet."
+        Just number ->
+            setLevel control (clamp low high number) model
 
-                        ( Starting, Ok ( "focus", "unsupported" ) ) ->
-                            Idle "Nettleseren støtter ikke Web Audio."
 
-                        ( _, Ok ( "focus", "error" ) ) ->
-                            Idle "Kunne ikke spille av lyd. Prøv igjen."
+setLevel : Control -> Int -> Model -> ( Model, Cmd Msg )
+setLevel control level model =
+    case control of
+        Volume ->
+            adjustMix { model | volume = level }
 
-                        _ ->
-                            model.playback
-            in
-            ( { model | playback = playback }, Cmd.none )
+        Noise ->
+            adjustMix { model | noise = level }
+
+        Pitch ->
+            adjustMix { model | pitch = level }
+
+        Variation ->
+            configure { model | variation = level }
+
+
+adjustMix : Model -> ( Model, Cmd Msg )
+adjustMix model =
+    if active model then
+        ( model, Audio.setMix (mix model) )
+
+    else
+        ( model, Cmd.none )
+
+
+configure : Model -> ( Model, Cmd Msg )
+configure model =
+    if active model then
+        ( model, Audio.configure (mix model) (sequence model) )
+
+    else
+        ( model, Cmd.none )
+
+
+active : Model -> Bool
+active model =
+    model.playback == Starting || model.playback == Playing
+
+
+onAudioEvent : String -> Model -> ( Model, Cmd Msg )
+onAudioEvent action model =
+    case ( model.playback, action ) of
+        ( Starting, "started" ) ->
+            ( { model | playback = Playing }, Cmd.none )
+
+        ( _, "advance" ) ->
+            advance model
+
+        ( Stopping, "stopped" ) ->
+            idle "Lyd stoppet." model
+
+        ( Starting, "unsupported" ) ->
+            idle "Nettleseren støtter ikke Web Audio." model
+
+        ( _, "error" ) ->
+            idle "Kunne ikke spille av lyd. Prøv igjen." model
+
+        _ ->
+            ( model, Cmd.none )
+
+
+advance : Model -> ( Model, Cmd Msg )
+advance model =
+    if active model && model.sound == Chords then
+        let
+            next =
+                Chords.advance (variation model) model.cursor
+        in
+        ( { model | cursor = next }, Audio.queue (Chords.plan (variation model) next) )
+
+    else
+        ( model, Cmd.none )
+
+
+idle : String -> Model -> ( Model, Cmd Msg )
+idle message model =
+    ( { model | playback = Idle message, cursor = Chords.restart model.cursor }, Cmd.none )
 
 
 subscriptions : Model -> Sub Msg
 subscriptions _ =
-    Ports.receive Received
+    Audio.events AudioEvent
 
 
 limits : Control -> ( Int, Int )

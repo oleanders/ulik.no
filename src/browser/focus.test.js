@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { dispose, handle } from './focus.js';
+import { dispose, start } from './focus.js';
 
 afterEach(() => {
 	dispose();
@@ -20,7 +20,7 @@ it('closes pending audio on navigation and ignores a late resume', async () => {
 		},
 	});
 
-	handle({ action: 'start', waves: true, volume: 80, noise: 25, variation: 50, pitch: 0 }, send);
+	void start({}, send);
 	expect(audioSession.type).toBe('playback');
 	dispose();
 	await Promise.resolve();
@@ -51,10 +51,10 @@ it.each([
 			},
 		});
 
-		handle({ action: 'start' }, send);
+		void start({}, send);
 
 		expect(opening).toHaveBeenCalledWith(expected);
 		expect(audioSession?.type).toBe(original);
-		expect(send).toHaveBeenCalledWith({ domain: 'focus', action: 'error' });
+		expect(send).toHaveBeenCalledWith('error');
 	},
 );

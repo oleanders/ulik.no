@@ -1,19 +1,14 @@
 module FocusTest exposing (tests)
 
 import Expect
-import Json.Encode as Encode
-import Pages.Focus as Focus exposing (Control(..), Msg(..), Playback(..), Sound(..))
+import Focus.Sound exposing (Sound(..))
+import Pages.Focus as Focus exposing (Control(..), Msg(..), Playback(..))
 import Test exposing (Test, describe, test)
 
 
 step : Msg -> Focus.Model -> Focus.Model
 step msg =
     Focus.update msg >> Tuple.first
-
-
-event : String -> String -> Msg
-event domain action =
-    Received (Encode.object [ ( "domain", Encode.string domain ), ( "action", Encode.string action ) ])
 
 
 tests : Test
@@ -44,17 +39,17 @@ tests =
                         Tuple.first Focus.init |> step (Change Noise "0") |> step (Change Pitch "-3")
 
                     playing =
-                        initial |> step (Choose Waves) |> step Toggle |> step (event "focus" "started")
+                        initial |> step (Choose Waves) |> step Toggle |> step (AudioEvent "started")
                 in
                 Expect.equal ( Waves, { initial | playback = Playing } ) ( playing.sound, step (Choose Chords) playing )
-        , test "repeated clicks and unrelated or late events cannot restart playback" <|
+        , test "repeated clicks and unknown or late events cannot restart playback" <|
             \_ ->
                 let
                     starting =
-                        Tuple.first Focus.init |> step Toggle |> step Toggle |> step (event "screen" "started")
+                        Tuple.first Focus.init |> step Toggle |> step Toggle |> step (AudioEvent "unknown")
 
                     stopping =
-                        starting |> step (event "focus" "started") |> step Toggle |> step (event "focus" "started")
+                        starting |> step (AudioEvent "started") |> step Toggle |> step (AudioEvent "started")
                 in
                 Expect.equal ( Starting, Stopping ) ( starting.playback, stopping.playback )
         ]

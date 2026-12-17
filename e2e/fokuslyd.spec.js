@@ -70,26 +70,118 @@ test('Fokuslyd plays real audio, switches sounds and closes on stop and navigati
 	await expect.poll(state).toBe('closed');
 });
 
-test('background chords keep playing for multiple cycles without timers or noise', async ({
-	page,
-}) => {
-	await page.addInitScript(() => {
-		// Render 90 seconds on the audio clock without waiting for JavaScript timers.
+async function startOfflinePlayback(page, seconds) {
+	await page.addInitScript((duration) => {
 		window.AudioContext = class extends OfflineAudioContext {
 			constructor() {
-				super(1, 90 * 8000, 8000);
+				super(1, duration * 8192, 8192);
+				// One second of samples gives one frequency bin per Hz.
+				this.meter = new AnalyserNode(this, { fftSize: this.sampleRate, smoothingTimeConstant: 0 });
+				this.meter.connect(super.destination);
 				window.__audio = this;
 			}
+			get destination() {
+				return this.meter;
+			}
 			async resume() {}
+			async close() {}
 		};
-	});
+	}, seconds);
 	await page.goto('/projects/fokuslyd');
 	await page.getByRole('slider', { name: 'Bakgrunnsstøy' }).press('Home');
 	await page.getByRole('button', { name: 'Start lyd' }).click();
 	await expect(page.getByText('Spiller.', { exact: true })).toBeVisible();
-	const levels = await page.evaluate(async () => {
-		Object.defineProperty(document, 'hidden', { value: true });
+}
+
+async function measureFrequencies(page, frequencies) {
+	return page.evaluate((frequencies) => {
+		const { meter } = window.__audio;
+		const spectrum = new Float32Array(meter.frequencyBinCount);
+		meter.getFloatFrequencyData(spectrum);
+		// The two stereo voices are detuned slightly to either side of each frequency.
+		return frequencies.map((hz) => Math.max(spectrum[hz - 1], spectrum[hz], spectrum[hz + 1]));
+	}, frequencies);
+}
+
+async function renderUntil(page, seconds) {
+	await page.evaluate((time) => {
+		const audio = window.__audio;
+		const paused = audio.suspend(time);
+		if (audio.rendering) OfflineAudioContext.prototype.resume.call(audio);
+		else audio.rendering = audio.startRendering();
+		return paused;
+	}, seconds);
+}
+
+async function setHidden(page, hidden) {
+	await page.evaluate((value) => {
+		Object.defineProperty(document, 'hidden', { value, configurable: true });
 		document.dispatchEvent(new Event('visibilitychange'));
+	}, hidden);
+}
+
+test('returning from the background and switching to waves cancels the chord scheduler', async ({
+	page,
+}) => {
+	await page.clock.install();
+	await startOfflinePlayback(page, 30);
+	await page.clock.runFor(100);
+	await setHidden(page, true);
+	await renderUntil(page, 14);
+	await setHidden(page, false);
+	await page.getByRole('radio', { name: 'Bølger' }).press('Space');
+	await page.clock.runFor(100);
+	await setHidden(page, true);
+	await renderUntil(page, 28);
+	await page.clock.runFor(1000);
+	await setHidden(page, false);
+	await expect(page.getByRole('status')).toHaveText('Spiller.');
+});
+
+test('the foreground player receives a different second chord from Elm', async ({ page }) => {
+	await page.clock.install();
+	await startOfflinePlayback(page, 19);
+	await renderUntil(page, 12);
+	await page.clock.fastForward(1000);
+	await page.evaluate(async () => {
+		await OfflineAudioContext.prototype.resume.call(window.__audio);
+		await window.__audio.rendering;
+	});
+
+	// At 50% variation, the bass always moves from D to B flat or C.
+	const [d, bFlat, c] = await measureFrequencies(page, [147, 117, 131]);
+	expect(d).toBeLessThan(-100);
+	expect(Math.max(bFlat, c)).toBeGreaterThan(-75);
+});
+
+test('switching to waves and raising pitch by an octave doubles all five frequencies', async ({
+	page,
+}) => {
+	await page.clock.install();
+	await startOfflinePlayback(page, 3);
+	await page.getByRole('radio', { name: 'Bølger' }).press('Space');
+	const pitch = page.getByRole('slider', { name: 'Toneleie' });
+	await pitch.press('End');
+	await expect(pitch).toHaveAttribute('aria-valuetext', '+12 halvtoner');
+	await page.clock.runFor(100);
+
+	await page.evaluate(async () => {
+		await window.__audio.startRendering();
+	});
+	const [originalBass, ...raisedTones] = await measureFrequencies(
+		page,
+		[105, 210, 315, 420, 525, 840],
+	);
+	expect(originalBass).toBeLessThan(-100);
+	for (const decibels of raisedTones) expect(decibels).toBeGreaterThan(-85);
+});
+
+test('background chords keep playing for multiple cycles without timers or noise', async ({
+	page,
+}) => {
+	await startOfflinePlayback(page, 90);
+	await setHidden(page, true);
+	const levels = await page.evaluate(async () => {
 		const audio = await window.__audio.startRendering();
 		const samples = audio.getChannelData(0);
 		return [24, 48, 72, 86].map((second) => {
@@ -150,6 +242,30 @@ test.describe('mobile mixer', () => {
 		await volume.tap({ position: { x: width / 2, y: height * 0.1 } });
 		expect(Number(await volume.inputValue())).toBeGreaterThan(80);
 	});
+});
+
+test('a failed first note closes the audio device without leaving a visibility listener', async ({
+	page,
+}) => {
+	await page.goto('/projects/fokuslyd');
+	await page.evaluate(() => {
+		const listen = document.addEventListener.bind(document);
+		window.visibilityListeners = 0;
+		document.addEventListener = (type, ...args) => {
+			if (type === 'visibilitychange') window.visibilityListeners++;
+			listen(type, ...args);
+		};
+		window.AudioContext = class extends AudioContext {
+			createStereoPanner() {
+				window.failedContext = this;
+				throw new Error('Cannot create stereo panner');
+			}
+		};
+	});
+	await page.getByRole('button', { name: 'Start lyd' }).click();
+	await expect(page.getByRole('status')).toHaveText('Kunne ikke spille av lyd. Prøv igjen.');
+	await expect.poll(() => page.evaluate(() => window.failedContext.state)).toBe('closed');
+	expect(await page.evaluate(() => window.visibilityListeners)).toBe(0);
 });
 
 test('Fokuslyd can retry after Web Audio was unavailable', async ({ page }) => {
