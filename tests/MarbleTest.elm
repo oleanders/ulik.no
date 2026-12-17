@@ -2,7 +2,7 @@ module MarbleTest exposing (tests)
 
 import Expect
 import Json.Encode as Encode
-import Pages.Marble as Marble
+import Marble.Page as Marble
 import Test exposing (Test, describe, test)
 
 

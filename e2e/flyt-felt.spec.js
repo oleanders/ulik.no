@@ -62,6 +62,7 @@ test('shared URLs restore only bounded configuration and survive navigation', as
 		'hue',
 	]);
 	await page.goto(shareUrl);
+	await expect(page.getByRole('button', { name: 'spill av', exact: true })).toBeEnabled();
 	await expect(page.getByRole('button', { name: /^Glød/ })).toHaveAttribute('aria-pressed', 'true');
 	await expect(page.getByLabel('Fart')).toHaveValue('1.25');
 	await expect(page.getByLabel('Tetthet')).toHaveValue('1000');

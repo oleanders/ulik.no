@@ -11,4 +11,4 @@ function check(directory) {
 		}
 	}
 }
-for (const directory of ['src/browser', 'scripts', 'e2e']) check(directory);
+for (const directory of ['src', 'tests', 'scripts', 'e2e']) check(directory);

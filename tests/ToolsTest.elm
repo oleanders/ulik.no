@@ -1,10 +1,10 @@
 module ToolsTest exposing (tests)
 
+import Diff.Page as Diff
 import Expect
+import Illusions.Page as Illusions
 import Json.Encode as Encode
-import Pages.Diff as Diff
-import Pages.Illusions as Illusions
-import Pages.Screen as Screen
+import Screen.Page as Screen
 import Test exposing (Test, describe, test)
 
 

@@ -1,0 +1,72 @@
+.falling-page h1,
+.falling-page p {
+	margin: 0;
+}
+
+/* fall-haug */
+.falling-page .head {
+	display: grid;
+	gap: 0.75rem;
+	margin-bottom: 1.25rem;
+}
+.falling-page .head-row {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+}
+
+.falling-page .desc {
+	max-width: 65ch;
+	color: var(--color-text-soft);
+}
+.falling-page .meta {
+	font-size: 0.86rem;
+	color: var(--color-text-muted);
+}
+.falling-page .status {
+	padding: 0.25rem 0.55rem;
+	border-radius: 999px;
+	border: 1px solid currentColor;
+	font-size: 0.8rem;
+}
+.falling-page .status.active {
+	color: var(--color-primary);
+}
+.falling-page .controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+}
+.falling-page .dock {
+	display: grid;
+	gap: 0.7rem;
+}
+.falling-page .reset-wrap {
+	position: fixed;
+	right: 1rem;
+	bottom: 1rem;
+	z-index: 10001;
+}
+.falling-page .reset-fixed {
+	box-shadow: 0 0 18px color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+.falling-page button {
+	font-family: inherit;
+	font-size: 0.9rem;
+	padding: 0.4rem 0.85rem;
+	background: var(--color-surface-alt);
+	color: var(--color-text);
+	border: 1px solid var(--color-border-strong);
+	border-radius: 0.5rem;
+	cursor: pointer;
+}
+.falling-page button:hover,
+.falling-page button:focus-visible {
+	border-color: var(--color-secondary);
+	color: var(--color-secondary);
+}
+.falling-page button:disabled {
+	opacity: 0.55;
+	cursor: wait;
+}

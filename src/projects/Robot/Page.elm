@@ -1,4 +1,4 @@
-module Pages.Robot exposing (Model, Msg(..), Status(..), init, subscriptions, update, view)
+module Robot.Page exposing (Model, Msg(..), Status(..), init, subscriptions, update, view)
 
 import Browser.Events
 import Html exposing (Html, button, div, h1, p, section, span, strong, text)

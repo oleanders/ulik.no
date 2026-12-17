@@ -1,4 +1,4 @@
-module Pages.Flow exposing (Control(..), Model, Msg(..), Playback(..), Preset(..), init, subscriptions, update, view)
+module Flow.Page exposing (Control(..), Model, Msg(..), Playback(..), Preset(..), init, subscriptions, update, view)
 
 import Char
 import Html exposing (Html, button, canvas, div, fieldset, h1, input, label, legend, output, p, section, small, span, text)

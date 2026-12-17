@@ -1,4 +1,4 @@
-module Pages.Marble exposing (Camera(..), Color(..), Model, Msg(..), Phase(..), Segment(..), init, subscriptions, update, view)
+module Marble.Page exposing (Camera(..), Color(..), Model, Msg(..), Phase(..), Segment(..), init, subscriptions, update, view)
 
 import Html exposing (Html, button, canvas, div, h1, h2, p, section, span, text)
 import Html.Attributes exposing (attribute, class, disabled, id, type_)

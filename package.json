@@ -9,8 +9,8 @@
 		"preview": "vite preview",
 		"check": "elm make src/elm/Main.elm --output=/dev/null && node scripts/check.js",
 		"check:watch": "elm-watch hot",
-		"lint": "elm-format src/elm tests --validate && biome check .",
-		"format": "elm-format src/elm tests --yes && biome format --write .",
+		"lint": "elm-format src tests --validate && biome check .",
+		"format": "elm-format src tests --yes && biome format --write .",
 		"test": "node scripts/test.js",
 		"test:e2e": "playwright test"
 	},

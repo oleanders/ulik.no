@@ -1,4 +1,4 @@
-module Pages.Nato exposing (Model, Msg(..), init, subscriptions, update, view)
+module Nato.Page exposing (Model, Msg(..), init, subscriptions, update, view)
 
 import Browser.Dom
 import Html exposing (Html, aside, button, code, div, form, h1, h2, input, label, option, p, section, select, span, text)

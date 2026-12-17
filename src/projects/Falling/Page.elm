@@ -1,4 +1,4 @@
-module Pages.Falling exposing (Model, Msg(..), Phase(..), init, subscriptions, update, view)
+module Falling.Page exposing (Model, Msg(..), Phase(..), init, subscriptions, update, view)
 
 import Html exposing (Html, button, div, h1, p, section, span, text)
 import Html.Attributes exposing (attribute, class, disabled, type_)

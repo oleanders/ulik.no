@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildMotion, EXIT_DURATION, EXIT_GRAVITY, sampleMotion } from './marble-motion.js';
-import { buildTrack, MARBLE_RADIUS, SEGMENT_TYPES } from './marble-path.js';
+import {
+	buildMotion,
+	EXIT_DURATION,
+	EXIT_GRAVITY,
+	sampleMotion,
+} from '../../src/projects/Marble/marble-motion.js';
+import { buildTrack, MARBLE_RADIUS, SEGMENT_TYPES } from '../../src/projects/Marble/marble-path.js';
 
 const length = (v) => Math.hypot(v.x, v.y, v.z);
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);

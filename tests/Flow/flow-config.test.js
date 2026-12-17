@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seededRandom } from './flow-config.js';
+import { seededRandom } from '../../src/projects/Flow/flow-config.js';
 
 describe('seeded canvas randomness', () => {
 	it('produces deterministic, distinct, bounded sequences including the largest URL seed', () => {
