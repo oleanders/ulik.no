@@ -1,4 +1,4 @@
-module Pages.Diff exposing (Change, Mode(..), Model, Msg(..), init, statistics, subscriptions, update, view)
+module Diff.Page exposing (Change, Mode(..), Model, Msg(..), init, statistics, subscriptions, update, view)
 
 import Html exposing (Html, button, div, h1, label, p, pre, section, span, text, textarea)
 import Html.Attributes exposing (attribute, class, classList, placeholder, spellcheck, type_, value)

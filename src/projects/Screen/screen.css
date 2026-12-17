@@ -1,0 +1,116 @@
+.screen-page .head,
+.screen-page .controls {
+	display: grid;
+	gap: 0.85rem;
+}
+
+.screen-page .controls {
+	margin-top: 1rem;
+}
+
+.screen-page h1,
+.screen-page p {
+	margin: 0;
+}
+
+.screen-page .head-row {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+}
+
+.screen-page .description {
+	max-width: 68ch;
+	color: var(--color-text-soft);
+}
+
+.screen-page .actions {
+	display: flex;
+	gap: 0.6rem;
+	flex-wrap: wrap;
+}
+
+.screen-page button {
+	border: 1px solid var(--color-primary);
+	background: color-mix(in oklab, var(--color-primary) 15%, transparent);
+	color: var(--color-primary);
+	padding: 0.45rem 0.75rem;
+	border-radius: 0.45rem;
+	font: inherit;
+	cursor: pointer;
+}
+
+.screen-page button.ghost {
+	border-color: var(--color-text-soft);
+	color: var(--color-text-soft);
+	background: transparent;
+}
+
+.screen-page button:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.screen-page .option {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	color: var(--color-text-soft);
+}
+
+.screen-page .status {
+	padding: 0.25rem 0.55rem;
+	border-radius: 999px;
+	border: 1px solid currentColor;
+	font-size: 0.8rem;
+}
+
+.screen-page .status.idle,
+.screen-page .status.sharing {
+	color: var(--color-primary);
+}
+
+.screen-page .status.error {
+	color: #ff8a80;
+}
+
+.screen-page .status-line {
+	font-size: 0.95rem;
+}
+
+.screen-page .status-line.idle {
+	color: var(--color-text-soft);
+}
+
+.screen-page .status-line.sharing {
+	color: var(--color-primary);
+}
+
+.screen-page .status-line.error {
+	color: #ff8a80;
+}
+
+.screen-page .source {
+	color: var(--color-secondary);
+	font-size: 0.9rem;
+}
+
+.screen-page .preview {
+	border: 1px dashed var(--color-border);
+	border-radius: 0.7rem;
+	padding: 0.5rem;
+	background: color-mix(in oklab, var(--color-bg-panel) 82%, black);
+}
+
+.screen-page .preview video {
+	display: block;
+	width: 100%;
+	max-height: min(64vh, 580px);
+	background: #000;
+	border-radius: 0.45rem;
+}
+
+.screen-page .preview[data-active="false"] video {
+	min-height: 220px;
+}

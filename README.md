@@ -25,17 +25,20 @@ Installer nettleseren før første E2E-kjøring: `bunx playwright install chromi
 
 ## Koden
 
-- `src/elm/Main.elm`: `Browser.application`, ruter og sidens livsløp
-- `src/elm/Pages/`: én modul per eksperiment med `init`, `update`, `view` og `subscriptions`
-- `src/elm/Projects.elm` og `Discovery.elm`: prosjektkatalog og oppdagelse
-- `src/elm/Ports.elm`: én utgående port (`send`) og én inngående (`receive`)
-- `src/browser/`: små adaptere for det Elm ikke kan gjøre direkte
-- `src/styles/`: sidens CSS, avgrenset med sideklasser
-- `tests/` og `e2e/`: Elm-enhetstester og nettlesertester
+Hvert prosjekt har en mappe under `src/projects/`. Start i `Page.elm` for å lese `init`, `update`, `view` og `subscriptions`. I samme mappe ligger prosjektets CSS, eventuelle andre Elm-moduler og JavaScript som bare dette prosjektet bruker.
+
+For eksempel finner du Fokuslyd i `src/projects/Focus/`. Elm bruker `src/elm` og `src/projects` som kildemapper, så `Main.elm` kan importere siden med `import Focus.Page as Focus`.
+
+- `src/elm/` inneholder rutene, prosjektkatalogen og felles Elm-kode.
+- `src/main.js` laster stilark og kobler Elm til JavaScript. Felles nettleserkode ligger i `src/browser/`.
+- `src/app.css` og `src/styles/shell.css` styrer utseendet på tvers av prosjektene.
+- Elm-testene ligger i `tests/`. JavaScript-testene ligger i egne prosjektmapper, for eksempel `tests/Focus/focus.test.js`. Nettlesertestene ligger i `e2e/`.
 
 Alternativer og tilstander uttrykkes som union types. Records brukes til data som naturlig hører sammen, for eksempel en prosjektbeskrivelse eller et sett feltinnstillinger. Det er ingen generell side- eller effektplattform å lære først.
 
-Portmeldinger har et `domain` og en `action`; hver adapter dekoder sitt avgrensede innhold. Ved navigasjon ryddes ressursene før neste side startes. Det stopper animasjoner, lyd og skjermdeling, også når en eldre asynkron forespørsel kommer tilbake sent. Three.js lastes først når robotsiden eller kulebanen åpnes.
+De felles portene i `src/elm/Ports.elm` bruker `domain` og `action` for å skille meldingene. Fokuslyd har egne typede porter i `src/projects/Focus/Ports.elm`. Navnene begynner med `focus` fordi alle portene deler navnerom i `app.ports`.
+
+Ved navigasjon ryddes ressursene før neste side startes. Det stopper animasjoner, lyd og skjermdeling, også når en eldre asynkron forespørsel kommer tilbake sent. Three.js lastes først når robotsiden eller kulebanen åpnes.
 
 `diff`-biblioteket beholdes for de eksisterende linje- og ordforskjellene. Elm eier input, visning, statistikk og versjonering av resultatet. WebGL og canvas-rendering ligger i JavaScript, mens kontrollene og deres tilstand ligger i Elm.
 

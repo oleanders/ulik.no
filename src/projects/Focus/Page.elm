@@ -1,4 +1,4 @@
-module Pages.Focus exposing (Control(..), Model, Msg(..), Playback(..), init, subscriptions, update, view)
+module Focus.Page exposing (Control(..), Model, Msg(..), Playback(..), init, subscriptions, update, view)
 
 import Focus.Chords as Chords
 import Focus.Ports as Audio

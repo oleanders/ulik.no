@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { dispose, handle } from './falling.js';
+import { dispose, handle } from '../../src/projects/Falling/falling.js';
 
 let frames;
 let nextFrame;

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createFlowField } from './flow-engine.js';
+import { createFlowField } from '../../src/projects/Flow/flow-engine.js';
 
 const DEFAULT_CONFIG = {
 	preset: 'nordlys',

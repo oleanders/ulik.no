@@ -3,23 +3,23 @@ module Main exposing (main)
 import Browser
 import Browser.Navigation as Nav
 import Deploy
+import Diff.Page as Diff
 import Discovery
+import Falling.Page as Falling
+import Flow.Page as Flow
+import Focus.Page as Focus
 import Html exposing (..)
 import Html.Attributes exposing (..)
+import Illusions.Page as Illusions
 import Json.Decode as Decode
 import Json.Encode as Encode
-import Pages.Diff as Diff
-import Pages.Falling as Falling
-import Pages.Flow as Flow
-import Pages.Focus as Focus
-import Pages.Illusions as Illusions
-import Pages.Marble as Marble
-import Pages.Morse as Morse
-import Pages.Nato as Nato
-import Pages.Robot as Robot
-import Pages.Screen as Screen
+import Marble.Page as Marble
+import Morse.Page as Morse
+import Nato.Page as Nato
 import Ports
 import Projects
+import Robot.Page as Robot
+import Screen.Page as Screen
 import Url exposing (Url)
 
 

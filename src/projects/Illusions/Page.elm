@@ -1,4 +1,4 @@
-module Pages.Illusions exposing (Circle, IllusionId(..), Model, Msg(..), contextOpacity, illusions, init, lineEndpoints, subscriptions, surroundingCircles, targetColor, targetLength, targetRadius, update, view)
+module Illusions.Page exposing (Circle, IllusionId(..), Model, Msg(..), contextOpacity, illusions, init, lineEndpoints, subscriptions, surroundingCircles, targetColor, targetLength, targetRadius, update, view)
 
 import Html exposing (Html, a, button, div, h1, h2, input, label, p, section, span, strong, text)
 import Html.Attributes as Attr exposing (attribute, class, disabled, href, id, type_, value)

@@ -1,4 +1,4 @@
-module Pages.Morse exposing (Model, Msg(..), init, subscriptions, update, view)
+module Morse.Page exposing (Model, Msg(..), init, subscriptions, update, view)
 
 import Browser.Events
 import Html exposing (Html, a, button, div, form, h1, h2, input, label, li, p, section, span, text, ul)

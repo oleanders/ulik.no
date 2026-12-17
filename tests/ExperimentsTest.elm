@@ -1,10 +1,10 @@
 module ExperimentsTest exposing (tests)
 
 import Expect
+import Falling.Page as Falling
+import Flow.Page as Flow
 import Json.Encode as Encode
-import Pages.Falling as Falling
-import Pages.Flow as Flow
-import Pages.Robot as Robot
+import Robot.Page as Robot
 import Test exposing (Test, describe, test)
 
 

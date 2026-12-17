@@ -1,4 +1,4 @@
-module Pages.Screen exposing (Model, Msg(..), ShareState(..), init, subscriptions, update, view)
+module Screen.Page exposing (Model, Msg(..), ShareState(..), init, subscriptions, update, view)
 
 import Html exposing (Html, button, code, div, h1, input, label, p, section, span, text, video)
 import Html.Attributes exposing (attribute, autoplay, checked, class, controls, disabled, id, property, type_)

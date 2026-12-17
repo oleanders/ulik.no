@@ -9,7 +9,7 @@ import {
 	sampleRun,
 	sampleTrack,
 	segmentPoint,
-} from './marble-path.js';
+} from '../../src/projects/Marble/marble-path.js';
 
 const separation = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const derivative = (kind, t, h = 0.00001) => {

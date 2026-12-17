@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { dispose, start } from './focus.js';
+import { dispose, start } from '../../src/projects/Focus/focus.js';
 
 afterEach(() => {
 	dispose();

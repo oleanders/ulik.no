@@ -2,8 +2,8 @@ module AudioGamesTest exposing (tests)
 
 import Expect
 import Json.Encode as Encode
-import Pages.Morse as Morse
-import Pages.Nato as Nato
+import Morse.Page as Morse
+import Nato.Page as Nato
 import Test exposing (Test, describe, test)
 import Test.Html.Query as Query
 import Test.Html.Selector as Selector

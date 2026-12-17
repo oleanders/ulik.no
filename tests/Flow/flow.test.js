@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { dispose, handle } from './flow.js';
-import { createFlowField } from './flow-engine.js';
+import { dispose, handle } from '../../src/projects/Flow/flow.js';
+import { createFlowField } from '../../src/projects/Flow/flow-engine.js';
 
-vi.mock('./flow-engine.js', () => ({ createFlowField: vi.fn() }));
+vi.mock('../../src/projects/Flow/flow-engine.js', () => ({ createFlowField: vi.fn() }));
 
 const config = { preset: 'nordlys', seed: 42, speed: 0.75, density: 900, attraction: -1, hue: 145 };
 const command = (action, data = null) => ({ domain: 'flow', action, data });

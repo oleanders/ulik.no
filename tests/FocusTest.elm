@@ -1,8 +1,8 @@
 module FocusTest exposing (tests)
 
 import Expect
+import Focus.Page as Focus exposing (Control(..), Msg(..), Playback(..))
 import Focus.Sound exposing (Sound(..))
-import Pages.Focus as Focus exposing (Control(..), Msg(..), Playback(..))
 import Test exposing (Test, describe, test)
 
 
