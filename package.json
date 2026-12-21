@@ -3,6 +3,7 @@
 	"private": true,
 	"version": "0.0.1",
 	"type": "module",
+	"license": "MIT",
 	"scripts": {
 		"dev": "node scripts/dev.js",
 		"build": "elm-watch make --optimize && vite build && node scripts/prerender.js",
