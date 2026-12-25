@@ -11,12 +11,12 @@ tests =
     describe "Project discovery"
         [ test "all projects have unique routable identifiers" <|
             \_ ->
-                Expect.equal 12 (Projects.all |> List.map (.id >> Projects.slug) |> Set.fromList |> Set.size)
+                Expect.equal 13 (Projects.all |> List.map (.id >> Projects.slug) |> Set.fromList |> Set.size)
         , test "newest projects come first, including projects added on the same day" <|
             \_ ->
                 Projects.newestFirst
                     |> List.map .id
-                    |> Expect.equal [ Focus, Marble, NearMiss, Illusion, Morse, Nato, Screen, Robot, Falling, Diff, Flow, Prompt ]
+                    |> Expect.equal [ Multiplication, Focus, Marble, NearMiss, Illusion, Morse, Nato, Screen, Robot, Falling, Diff, Flow, Prompt ]
         , test "slugs round-trip through routing" <|
             \_ ->
                 Projects.all |> List.all (\project -> Projects.fromSlug (Projects.slug project.id) == Just project.id) |> Expect.equal True

@@ -14,6 +14,7 @@ type Id
     | Screen
     | Morse
     | NearMiss
+    | Multiplication
 
 
 type Category
@@ -54,6 +55,16 @@ all =
       , title = "bom≠feil"
       , description = "Skyt forbi. Jo nærmere du bommer, desto mer får du. Treffer du, er runden over."
       , tags = [ "spill", "presisjon", "ett trykk" ]
+      , status = Active
+      }
+    , { id = Multiplication
+      , addedAt = "2026-12-25"
+      , category = Play
+      , hook = "Velg. Regn. Prøv igjen."
+      , interaction = "Tastatur · berøring"
+      , title = "gangetabellen"
+      , description = "Øv på gangetabellen fra 1 til 10 med tilfeldige oppgaver og direkte tilbakemelding."
+      , tags = [ "matematikk", "læring", "spill" ]
       , status = Active
       }
     , { id = Illusion
@@ -179,6 +190,9 @@ slug id =
     case id of
         NearMiss ->
             "bom-feil"
+
+        Multiplication ->
+            "gangetabellen"
 
         Illusion ->
             "lik-lik"

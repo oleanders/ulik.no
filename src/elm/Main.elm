@@ -15,6 +15,7 @@ import Json.Decode as Decode
 import Json.Encode as Encode
 import Marble.Page as Marble
 import Morse.Page as Morse
+import Multiplication.Page as Multiplication
 import Nato.Page as Nato
 import NearMiss.Page as NearMiss
 import Ports
@@ -49,6 +50,7 @@ type Page
     | ScreenPage Screen.Model
     | IllusionsPage Illusions.Model
     | NearMissPage NearMiss.Model
+    | MultiplicationPage Multiplication.Model
 
 
 type alias Flags =
@@ -84,6 +86,7 @@ type Msg
     | ScreenMsg Screen.Msg
     | IllusionsMsg Illusions.Msg
     | NearMissMsg NearMiss.Msg
+    | MultiplicationMsg Multiplication.Msg
 
 
 main : Program Flags Model Msg
@@ -163,6 +166,9 @@ initPage route url =
 
         Project id subpage ->
             case id of
+                Projects.Multiplication ->
+                    Multiplication.init |> Tuple.mapBoth MultiplicationPage (Cmd.map MultiplicationMsg)
+
                 Projects.NearMiss ->
                     NearMiss.init |> Tuple.mapBoth NearMissPage (Cmd.map NearMissMsg)
 
@@ -316,6 +322,13 @@ update msg model =
             in
             ( { model | page = ScreenPage page }, Cmd.map ScreenMsg cmd )
 
+        ( MultiplicationMsg childMsg, MultiplicationPage childModel ) ->
+            let
+                ( page, cmd ) =
+                    Multiplication.update childMsg childModel
+            in
+            ( { model | page = MultiplicationPage page }, Cmd.map MultiplicationMsg cmd )
+
         ( NearMissMsg childMsg, NearMissPage childModel ) ->
             let
                 ( page, cmd ) =
@@ -367,6 +380,9 @@ subscriptions model =
 
             ScreenPage page ->
                 Sub.map ScreenMsg (Screen.subscriptions page)
+
+            MultiplicationPage page ->
+                Sub.map MultiplicationMsg (Multiplication.subscriptions page)
 
             NearMissPage page ->
                 Sub.map NearMissMsg (NearMiss.subscriptions page)
@@ -485,6 +501,9 @@ viewPage model =
 
         ScreenPage page ->
             Html.map ScreenMsg (Screen.view page)
+
+        MultiplicationPage page ->
+            Html.map MultiplicationMsg (Multiplication.view page)
 
         NearMissPage page ->
             Html.map NearMissMsg (NearMiss.view page)
