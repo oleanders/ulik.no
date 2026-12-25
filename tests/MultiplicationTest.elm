@@ -29,14 +29,14 @@ tests =
                     right =
                         wrong |> step (ChangeAnswer "42") |> step Check
                 in
-                Expect.equal ( Incorrect, Correct ) ( wrong.outcome, right.outcome )
+                Expect.equal ( Incorrect, Correct 3 ) ( wrong.outcome, right.outcome )
         , test "rejects nonnumeric answers and accepts zero" <|
             \_ ->
                 let
                     zero =
                         initial |> step (Chosen initial.request ( 0, True ))
                 in
-                Expect.equal ( Invalid, Correct )
+                Expect.equal ( Invalid, Correct 3 )
                     ( (zero |> step (ChangeAnswer "no") |> step Check).outcome
                     , (zero |> step (ChangeAnswer "0") |> step Check).outcome
                     )
@@ -52,7 +52,7 @@ tests =
                     fresh =
                         stale |> step (Chosen changed.request ( 10, True )) |> step (ChangeAnswer "100") |> step Check
                 in
-                Expect.equal ( ( 10, Nothing, "" ), Correct ) ( ( changed.table, stale.question, changed.answer ), fresh.outcome )
+                Expect.equal ( ( 10, Nothing, "" ), Correct 3 ) ( ( changed.table, stale.question, changed.answer ), fresh.outcome )
         , test "next question clears previous answer and feedback" <|
             \_ ->
                 let
@@ -60,4 +60,30 @@ tests =
                         question |> step (ChangeAnswer "42") |> step Check |> step Next
                 in
                 Expect.equal ( "", Unanswered, Nothing ) ( next.answer, next.outcome, next.question )
+        , test "correct answer counts down only once and advances" <|
+            \_ ->
+                let
+                    correct =
+                        question |> step (ChangeAnswer "42") |> step Check
+
+                    two =
+                        correct |> step Tick |> step Check
+
+                    next =
+                        two |> step Tick |> step Tick
+                in
+                Expect.equal ( Correct 2, Unanswered, correct.request + 1 ) ( two.outcome, next.outcome, next.request )
+        , test "editing or leaving the question cancels the countdown" <|
+            \_ ->
+                let
+                    correct =
+                        question |> step (ChangeAnswer "42") |> step Check
+
+                    edited =
+                        correct |> step (ChangeAnswer "41") |> step Tick
+
+                    skipped =
+                        correct |> step Next |> step Tick
+                in
+                Expect.equal ( Unanswered, question.request, correct.request + 1 ) ( edited.outcome, edited.request, skipped.request )
         ]

@@ -17,9 +17,14 @@ test('practice a chosen table, retry, and request another question', async ({ pa
 	await answer.fill(String(a * b + 1));
 	await answer.press('Enter');
 	await expect(page.getByRole('status')).toContainText('Prøv igjen');
+	await expect(answer).toBeFocused();
+	expect(await answer.evaluate((input) => input.selectionEnd - input.selectionStart)).toBe(
+		String(a * b + 1).length,
+	);
 	await answer.fill(String(a * b));
 	await page.getByRole('button', { name: 'Sjekk svar' }).click();
 	await expect(page.getByRole('status')).toContainText('Riktig!');
+	await expect(page.getByRole('button', { name: 'Neste oppgave (3)' })).toBeVisible();
 	await page.getByRole('button', { name: 'Neste oppgave' }).click();
 	await expect(answer).toHaveValue('');
 	await expect(answer).toBeFocused();
@@ -47,6 +52,8 @@ test('mobile focuses within the tap and preserves the numeric keyboard hint', as
 	await answer.fill('101');
 	await answer.blur();
 	await expect(page.getByRole('status')).toContainText('Prøv igjen');
+	await expect(answer).toBeFocused();
+	expect(await answer.evaluate((input) => input.selectionEnd - input.selectionStart)).toBe(3);
 	await page.evaluate(() => {
 		window.__focusedDuringTap = false;
 		document.addEventListener('click', (event) => {
@@ -60,4 +67,20 @@ test('mobile focuses within the tap and preserves the numeric keyboard hint', as
 	await expect(answer).toBeFocused();
 	await expect(answer).toHaveValue('');
 	await context.close();
+});
+
+test('correct answer advances automatically after three seconds', async ({ page }) => {
+	await page.goto('/projects/gangetabellen');
+	const problem = page.locator('.multiplication-page .problem');
+	await expect(problem).toHaveText(/\d+ × \d+ =/);
+	const [a, b] = (await problem.innerText()).match(/\d+/g).map(Number);
+	const answer = page.getByLabel('Hva blir svaret?');
+	await answer.fill(String(a * b));
+	await answer.press('Enter');
+	await expect(page.getByRole('button', { name: 'Neste oppgave (3)' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Neste oppgave (2)' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Neste oppgave (1)' })).toBeVisible();
+	await expect(answer).toHaveValue('');
+	await expect(problem).toHaveText(/\d+ × \d+ =/);
+	await expect(page.getByRole('button', { name: 'Neste oppgave', exact: true })).toBeVisible();
 });

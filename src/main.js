@@ -28,12 +28,26 @@ function rememberScroll() {
 }
 // Capture before Elm replaces a tall page with a shorter one and the browser clamps scroll.
 document.addEventListener('click', rememberScroll, true);
+function focusMultiplicationAnswer(select = false) {
+	const input = document.getElementById('multiplication-answer');
+	input?.focus({ preventScroll: true });
+	if (select) input?.select();
+}
 // iOS opens the keyboard only when focus is part of the actual user gesture.
 document.addEventListener(
 	'click',
 	(event) => {
 		if (event.target instanceof Element && event.target.closest('#multiplication-next')) {
-			document.getElementById('multiplication-answer')?.focus({ preventScroll: true });
+			focusMultiplicationAnswer();
+		}
+	},
+	true,
+);
+document.addEventListener(
+	'submit',
+	(event) => {
+		if (event.target instanceof HTMLFormElement && event.target.id === 'multiplication-form') {
+			focusMultiplicationAnswer(true);
 		}
 	},
 	true,
@@ -82,6 +96,16 @@ app.ports.send.subscribe((command) => {
 				if (revision === routeRevision) window.scrollTo(...position);
 			});
 		});
+		return;
+	}
+	if (command.domain === 'multiplication' && command.action === 'retry') {
+		// Retry once without stealing focus from another control.
+		if (
+			document.activeElement === document.body ||
+			document.activeElement?.id === 'multiplication-answer'
+		) {
+			focusMultiplicationAnswer(true);
+		}
 		return;
 	}
 	if (command.domain === 'nearMiss') {

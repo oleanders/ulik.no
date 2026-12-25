@@ -2,13 +2,17 @@ module Multiplication.Page exposing (Model, Msg(..), Outcome(..), init, subscrip
 
 import Html exposing (Html, button, div, form, h1, h2, input, label, p, section, span, text)
 import Html.Attributes exposing (attribute, class, classList, disabled, for, id, type_, value)
-import Html.Events exposing (onBlur, onClick, onInput, onSubmit)
+import Html.Events exposing (on, onClick, onInput, onSubmit)
+import Json.Decode as Decode
+import Json.Encode as Encode
+import Ports
 import Random
+import Time
 
 
 type Outcome
     = Unanswered
-    | Correct
+    | Correct Int
     | Incorrect
     | Invalid
 
@@ -28,6 +32,8 @@ type Msg
     | Chosen Int ( Int, Bool )
     | ChangeAnswer String
     | Check
+    | Blur Bool
+    | Tick
 
 
 init : ( Model, Cmd Msg )
@@ -70,35 +76,70 @@ update msg model =
             ( { model | answer = answer, outcome = Unanswered }, Cmd.none )
 
         Check ->
-            case model.question of
-                Nothing ->
+            check False model
+
+        Blur noTarget ->
+            check noTarget model
+
+        Tick ->
+            case model.outcome of
+                Correct seconds ->
+                    if seconds <= 1 then
+                        next model
+
+                    else
+                        ( { model | outcome = Correct (seconds - 1) }, Cmd.none )
+
+                _ ->
                     ( model, Cmd.none )
 
-                Just ( factor, _ ) ->
-                    ( { model
-                        | outcome =
-                            if String.trim model.answer == "" then
-                                Unanswered
 
-                            else
-                                case String.toInt (String.trim model.answer) of
-                                    Just answer ->
-                                        if answer == model.table * factor then
-                                            Correct
+check : Bool -> Model -> ( Model, Cmd Msg )
+check retry model =
+    case model.question of
+        Nothing ->
+            ( model, Cmd.none )
 
-                                        else
-                                            Incorrect
+        Just ( factor, _ ) ->
+            let
+                outcome =
+                    if String.trim model.answer == "" then
+                        Unanswered
 
-                                    Nothing ->
-                                        Invalid
-                      }
-                    , Cmd.none
-                    )
+                    else
+                        case String.toInt (String.trim model.answer) of
+                            Just answer ->
+                                if answer == model.table * factor then
+                                    case model.outcome of
+                                        Correct seconds ->
+                                            Correct seconds
+
+                                        _ ->
+                                            Correct 3
+
+                                else
+                                    Incorrect
+
+                            Nothing ->
+                                Invalid
+            in
+            ( { model | outcome = outcome }
+            , if retry && model.outcome == Unanswered && (outcome == Incorrect || outcome == Invalid) then
+                Ports.send (Encode.object [ ( "domain", Encode.string "multiplication" ), ( "action", Encode.string "retry" ) ])
+
+              else
+                Cmd.none
+            )
 
 
 subscriptions : Model -> Sub Msg
-subscriptions _ =
-    Sub.none
+subscriptions model =
+    case model.outcome of
+        Correct _ ->
+            Time.every 1000 (always Tick)
+
+        _ ->
+            Sub.none
 
 
 view : Model -> Html Msg
@@ -127,7 +168,7 @@ view model =
                         )
                 )
             , h2 [] [ text (String.fromInt model.table ++ "-gangen") ]
-            , form [ onSubmit Check ]
+            , form [ id "multiplication-form", onSubmit Check ]
                 [ label [ for "multiplication-answer" ] [ text "Hva blir svaret?" ]
                 , div [ class "equation" ]
                     [ span [ class "problem" ]
@@ -152,13 +193,13 @@ view model =
                         , attribute "autocomplete" "off"
                         , value model.answer
                         , onInput ChangeAnswer
-                        , onBlur Check
+                        , on "blur" (Decode.oneOf [ Decode.field "relatedTarget" (Decode.null (Blur True)), Decode.succeed (Blur False) ])
                         ]
                         []
                     , button [ type_ "submit", disabled (model.question == Nothing) ] [ text "Sjekk svar" ]
                     ]
                 , p
-                    [ classList [ ( "feedback", True ), ( "correct", model.outcome == Correct ), ( "incorrect", model.outcome == Incorrect || model.outcome == Invalid ) ]
+                    [ classList [ ( "feedback", True ), ( "correct", isCorrect model.outcome ), ( "incorrect", model.outcome == Incorrect || model.outcome == Invalid ) ]
                     , attribute "role" "status"
                     ]
                     [ text
@@ -166,7 +207,7 @@ view model =
                             Unanswered ->
                                 "Skriv inn svaret og trykk Enter."
 
-                            Correct ->
+                            Correct _ ->
                                 "Riktig! Bra jobbet."
 
                             Incorrect ->
@@ -177,8 +218,27 @@ view model =
                         )
                     ]
                 , div [ class "actions" ]
-                    [ button [ type_ "button", id "multiplication-next", onClick Next ] [ text "Neste oppgave" ]
+                    [ button [ type_ "button", id "multiplication-next", onClick Next ]
+                        [ text
+                            (case model.outcome of
+                                Correct seconds ->
+                                    "Neste oppgave (" ++ String.fromInt seconds ++ ")"
+
+                                _ ->
+                                    "Neste oppgave"
+                            )
+                        ]
                     ]
                 ]
             ]
         ]
+
+
+isCorrect : Outcome -> Bool
+isCorrect outcome =
+    case outcome of
+        Correct _ ->
+            True
+
+        _ ->
+            False
