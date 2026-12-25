@@ -11,6 +11,7 @@ const routes = [
 	'/projects',
 	...[
 		'bom-feil',
+		'gangetabellen',
 		'lik-lik',
 		'robot-tohjul',
 		'kule-bane',

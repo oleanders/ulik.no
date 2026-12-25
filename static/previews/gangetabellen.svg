@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <title>Gangetabellen: øv på regnestykker</title>
+  <rect width="640" height="360" fill="#111811"/>
+  <text x="40" y="72" fill="#e0e0e0" font-family="monospace" font-size="32">gangetabellen</text>
+  <text x="40" y="108" fill="#a7b2ad" font-family="monospace" font-size="18">Velg. Regn. Prøv igjen.</text>
+  <text x="91" y="235" fill="#e0e0e0" font-family="monospace" font-size="62">6 × 7 =</text>
+  <rect x="393" y="166" width="155" height="94" rx="12" fill="#15261e" stroke="#00ff88" stroke-width="3"/>
+  <text x="470" y="235" text-anchor="middle" fill="#00ff88" font-family="monospace" font-size="62">42</text>
+  <text x="320" y="305" text-anchor="middle" fill="#00ff88" font-family="monospace" font-size="20">Riktig!</text>
+</svg>

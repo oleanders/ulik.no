@@ -1,0 +1,82 @@
+.multiplication-page {
+	max-width: 42rem;
+	margin-inline: auto;
+}
+
+.multiplication-page .description {
+	color: var(--color-text-soft);
+	line-height: 1.6;
+}
+
+.multiplication-page .tables {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+	gap: 0.5rem;
+	margin-block: 1.5rem;
+}
+
+.multiplication-page button,
+.multiplication-page input {
+	border: 1px solid var(--color-border-strong);
+	background: var(--color-surface-alt);
+	border-radius: 0.5rem;
+	color: var(--color-text);
+	padding: 0.75rem;
+	min-height: 44px;
+}
+
+.multiplication-page input {
+	width: 5ch;
+	max-width: 100%;
+	text-align: center;
+}
+
+.multiplication-page button {
+	cursor: pointer;
+}
+
+.multiplication-page button[aria-pressed="true"],
+.multiplication-page button[type="submit"] {
+	background: var(--color-primary);
+	color: var(--color-background);
+	font-weight: 700;
+}
+
+.multiplication-page button:focus-visible,
+.multiplication-page input:focus-visible {
+	outline: 2px solid var(--color-secondary);
+	outline-offset: 3px;
+}
+
+.multiplication-page button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.multiplication-page .equation {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-top: 0.75rem;
+	font-size: clamp(1.5rem, 6vw, 2.75rem);
+}
+
+.multiplication-page .feedback {
+	min-height: 2em;
+	color: var(--color-text-soft);
+}
+
+.multiplication-page .correct {
+	color: var(--color-primary);
+}
+
+.multiplication-page .incorrect {
+	color: #ffae9c;
+}
+
+.multiplication-page .actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}

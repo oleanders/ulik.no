@@ -11,6 +11,7 @@ import './projects/Screen/screen.css';
 import './projects/Illusions/illusions.css';
 import './projects/Marble/marble.css';
 import './projects/NearMiss/near-miss.css';
+import './projects/Multiplication/multiplication.css';
 import * as audio from './browser/audio.js';
 import * as preview from './browser/preview.js';
 import * as tools from './browser/tools.js';
