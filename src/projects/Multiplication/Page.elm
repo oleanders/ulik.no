@@ -2,10 +2,7 @@ module Multiplication.Page exposing (Model, Msg(..), Outcome(..), init, subscrip
 
 import Html exposing (Html, button, div, form, h1, h2, input, label, p, section, span, text)
 import Html.Attributes exposing (attribute, class, classList, disabled, for, id, type_, value)
-import Html.Events exposing (on, onClick, onInput, onSubmit)
-import Json.Decode as Decode
-import Json.Encode as Encode
-import Ports
+import Html.Events exposing (onBlur, onClick, onFocus, onInput, onSubmit)
 import Random
 import Time
 
@@ -32,7 +29,7 @@ type Msg
     | Chosen Int ( Int, Bool )
     | ChangeAnswer String
     | Check
-    | Blur Bool
+    | Retry
     | Tick
 
 
@@ -76,10 +73,14 @@ update msg model =
             ( { model | answer = answer, outcome = Unanswered }, Cmd.none )
 
         Check ->
-            check False model
+            check model
 
-        Blur noTarget ->
-            check noTarget model
+        Retry ->
+            if model.outcome == Incorrect || model.outcome == Invalid then
+                ( { model | answer = "", outcome = Unanswered }, Cmd.none )
+
+            else
+                ( model, Cmd.none )
 
         Tick ->
             case model.outcome of
@@ -94,8 +95,8 @@ update msg model =
                     ( model, Cmd.none )
 
 
-check : Bool -> Model -> ( Model, Cmd Msg )
-check retry model =
+check : Model -> ( Model, Cmd Msg )
+check model =
     case model.question of
         Nothing ->
             ( model, Cmd.none )
@@ -123,13 +124,7 @@ check retry model =
                             Nothing ->
                                 Invalid
             in
-            ( { model | outcome = outcome }
-            , if retry && model.outcome == Unanswered && (outcome == Incorrect || outcome == Invalid) then
-                Ports.send (Encode.object [ ( "domain", Encode.string "multiplication" ), ( "action", Encode.string "retry" ) ])
-
-              else
-                Cmd.none
-            )
+            ( { model | outcome = outcome }, Cmd.none )
 
 
 subscriptions : Model -> Sub Msg
@@ -168,7 +163,7 @@ view model =
                         )
                 )
             , h2 [] [ text (String.fromInt model.table ++ "-gangen") ]
-            , form [ id "multiplication-form", onSubmit Check ]
+            , form [ onSubmit Check ]
                 [ label [ for "multiplication-answer" ] [ text "Hva blir svaret?" ]
                 , div [ class "equation" ]
                     [ span [ class "problem" ]
@@ -200,7 +195,9 @@ view model =
                             )
                         , value model.answer
                         , onInput ChangeAnswer
-                        , on "blur" (Decode.oneOf [ Decode.field "relatedTarget" (Decode.null (Blur True)), Decode.succeed (Blur False) ])
+                        , onBlur Check
+                        , onFocus Retry
+                        , onClick Retry
                         ]
                         []
                     , button [ type_ "submit", disabled (model.question == Nothing) ] [ text "Sjekk svar" ]

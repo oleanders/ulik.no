@@ -18,9 +18,9 @@ test('practice a chosen table, retry, and request another question', async ({ pa
 	await answer.press('Enter');
 	await expect(page.getByRole('status')).toContainText('Prøv igjen');
 	await expect(answer).toBeFocused();
-	expect(await answer.evaluate((input) => input.selectionEnd - input.selectionStart)).toBe(
-		String(a * b + 1).length,
-	);
+	await expect(answer).toHaveValue(String(a * b + 1));
+	await answer.click();
+	await expect(answer).toHaveValue('');
 	await answer.fill(String(a * b));
 	await page.getByRole('button', { name: 'Sjekk svar' }).click();
 	await expect(page.getByRole('status')).toContainText('Riktig!');
@@ -53,11 +53,12 @@ test('mobile focuses within the tap and preserves the numeric keyboard hint', as
 	await answer.blur();
 	await expect(page.getByRole('status')).toContainText('Prøv igjen');
 	await expect(answer).toHaveAttribute('aria-invalid', 'true');
-	await expect(answer).toBeFocused();
-	expect(await answer.evaluate((input) => input.selectionEnd - input.selectionStart)).toBe(3);
-	await answer.evaluate((input) => input.setSelectionRange(1, 1));
+	await expect(answer).not.toBeFocused();
+	await expect(answer).toHaveValue('101');
 	await answer.tap();
-	expect(await answer.evaluate((input) => input.selectionEnd - input.selectionStart)).toBe(3);
+	await expect(answer).toBeFocused();
+	await expect(answer).toHaveValue('');
+	await expect(answer).toHaveAttribute('aria-invalid', 'false');
 	await page.evaluate(() => {
 		window.__focusedDuringTap = false;
 		document.addEventListener('click', (event) => {

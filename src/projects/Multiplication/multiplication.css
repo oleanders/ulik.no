@@ -66,7 +66,6 @@
 	font-size: 1rem;
 }
 
-/* Keep the wrong number visibly marked even when iOS hides the selection. */
 .multiplication-page input[aria-invalid="true"] {
 	color: #ffae9c;
 	border-color: #ffae9c;

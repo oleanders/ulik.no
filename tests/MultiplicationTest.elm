@@ -60,6 +60,16 @@ tests =
                         question |> step (ChangeAnswer "42") |> step Check |> step Next
                 in
                 Expect.equal ( "", Unanswered, Nothing ) ( next.answer, next.outcome, next.question )
+        , test "retry clears only an incorrect or invalid answer" <|
+            \_ ->
+                let
+                    wrong =
+                        question |> step (ChangeAnswer "41") |> step Check |> step Retry
+
+                    correct =
+                        question |> step (ChangeAnswer "42") |> step Check |> step Retry
+                in
+                Expect.equal ( ( "", Unanswered ), ( "42", Correct 3 ) ) ( ( wrong.answer, wrong.outcome ), ( correct.answer, correct.outcome ) )
         , test "correct answer counts down only once and advances" <|
             \_ ->
                 let
