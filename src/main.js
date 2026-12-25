@@ -39,6 +39,12 @@ document.addEventListener(
 	(event) => {
 		if (event.target instanceof Element && event.target.closest('#multiplication-next')) {
 			focusMultiplicationAnswer();
+		} else if (
+			event.target instanceof HTMLInputElement &&
+			event.target.id === 'multiplication-answer' &&
+			event.target.getAttribute('aria-invalid') === 'true'
+		) {
+			event.target.select();
 		}
 	},
 	true,

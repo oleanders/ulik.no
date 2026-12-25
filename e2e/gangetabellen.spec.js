@@ -52,7 +52,11 @@ test('mobile focuses within the tap and preserves the numeric keyboard hint', as
 	await answer.fill('101');
 	await answer.blur();
 	await expect(page.getByRole('status')).toContainText('Prøv igjen');
+	await expect(answer).toHaveAttribute('aria-invalid', 'true');
 	await expect(answer).toBeFocused();
+	expect(await answer.evaluate((input) => input.selectionEnd - input.selectionStart)).toBe(3);
+	await answer.evaluate((input) => input.setSelectionRange(1, 1));
+	await answer.tap();
 	expect(await answer.evaluate((input) => input.selectionEnd - input.selectionStart)).toBe(3);
 	await page.evaluate(() => {
 		window.__focusedDuringTap = false;
@@ -66,6 +70,7 @@ test('mobile focuses within the tap and preserves the numeric keyboard hint', as
 	expect(await page.evaluate(() => window.__focusedDuringTap)).toBe(true);
 	await expect(answer).toBeFocused();
 	await expect(answer).toHaveValue('');
+	await expect(answer).toHaveAttribute('aria-invalid', 'false');
 	await context.close();
 });
 

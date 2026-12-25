@@ -191,6 +191,13 @@ view model =
                         , attribute "inputmode" "numeric"
                         , attribute "enterkeyhint" "enter"
                         , attribute "autocomplete" "off"
+                        , attribute "aria-invalid"
+                            (if model.outcome == Incorrect || model.outcome == Invalid then
+                                "true"
+
+                             else
+                                "false"
+                            )
                         , value model.answer
                         , onInput ChangeAnswer
                         , on "blur" (Decode.oneOf [ Decode.field "relatedTarget" (Decode.null (Blur True)), Decode.succeed (Blur False) ])
