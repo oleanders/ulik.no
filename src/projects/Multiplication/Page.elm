@@ -1,9 +1,11 @@
 module Multiplication.Page exposing (Model, Msg(..), Outcome(..), init, subscriptions, update, view)
 
+import Browser.Dom
 import Html exposing (Html, button, div, form, h1, h2, input, label, p, section, span, text)
 import Html.Attributes exposing (attribute, class, classList, disabled, for, id, type_, value)
 import Html.Events exposing (onClick, onInput, onSubmit)
 import Random
+import Task
 
 
 type Outcome
@@ -19,6 +21,7 @@ type alias Model =
     , answer : String
     , outcome : Outcome
     , request : Int
+    , focusAnswer : Bool
     }
 
 
@@ -28,11 +31,12 @@ type Msg
     | Chosen Int ( Int, Bool )
     | ChangeAnswer String
     | Check
+    | NoOp
 
 
 init : ( Model, Cmd Msg )
 init =
-    next { table = 6, question = Nothing, answer = "", outcome = Unanswered, request = 0 }
+    next { table = 6, question = Nothing, answer = "", outcome = Unanswered, request = 0, focusAnswer = False }
 
 
 next : Model -> ( Model, Cmd Msg )
@@ -51,23 +55,32 @@ update msg model =
     case msg of
         ChooseTable table ->
             if table >= 1 && table <= 10 then
-                next { model | table = table }
+                next { model | table = table, focusAnswer = False }
 
             else
                 ( model, Cmd.none )
 
         Next ->
-            next model
+            next { model | focusAnswer = True }
 
         Chosen request question ->
             if request == model.request && model.question == Nothing then
-                ( { model | question = Just question }, Cmd.none )
+                ( { model | question = Just question, focusAnswer = False }
+                , if model.focusAnswer then
+                    Task.attempt (always NoOp) (Browser.Dom.focus "multiplication-answer")
+
+                  else
+                    Cmd.none
+                )
 
             else
                 ( model, Cmd.none )
 
         ChangeAnswer answer ->
             ( { model | answer = answer, outcome = Unanswered }, Cmd.none )
+
+        NoOp ->
+            ( model, Cmd.none )
 
         Check ->
             case model.question of
@@ -148,12 +161,14 @@ view model =
                         [ id "multiplication-answer"
                         , type_ "text"
                         , attribute "inputmode" "numeric"
+                        , attribute "enterkeyhint" "enter"
                         , attribute "autocomplete" "off"
                         , disabled (model.question == Nothing)
                         , value model.answer
                         , onInput ChangeAnswer
                         ]
                         []
+                    , button [ type_ "submit", disabled (model.question == Nothing) ] [ text "Sjekk svar" ]
                     ]
                 , p
                     [ classList [ ( "feedback", True ), ( "correct", model.outcome == Correct ), ( "incorrect", model.outcome == Incorrect || model.outcome == Invalid ) ]
@@ -175,8 +190,7 @@ view model =
                         )
                     ]
                 , div [ class "actions" ]
-                    [ button [ type_ "submit", disabled (model.question == Nothing) ] [ text "Sjekk svar" ]
-                    , button [ type_ "button", onClick Next ] [ text "Ny oppgave" ]
+                    [ button [ type_ "button", onClick Next ] [ text "Neste oppgave" ]
                     ]
                 ]
             ]

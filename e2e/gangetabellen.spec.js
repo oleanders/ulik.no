@@ -20,8 +20,9 @@ test('practice a chosen table, retry, and request another question', async ({ pa
 	await answer.fill(String(a * b));
 	await page.getByRole('button', { name: 'Sjekk svar' }).click();
 	await expect(page.getByRole('status')).toContainText('Riktig!');
-	await page.getByRole('button', { name: 'Ny oppgave' }).click();
+	await page.getByRole('button', { name: 'Neste oppgave' }).click();
 	await expect(answer).toHaveValue('');
+	await expect(answer).toBeFocused();
 	await expect(problem).toHaveText(/\d+ × \d+ =/);
 	await page.getByRole('link', { name: '~/om' }).click();
 	await page.goBack();
@@ -32,6 +33,7 @@ test('mobile has a numeric keyboard hint and no horizontal overflow', async ({ p
 	await page.setViewportSize({ width: 375, height: 812 });
 	await page.goto('/projects/gangetabellen');
 	await expect(page.getByLabel('Hva blir svaret?')).toHaveAttribute('inputmode', 'numeric');
+	await expect(page.getByLabel('Hva blir svaret?')).toHaveAttribute('enterkeyhint', 'enter');
 	await expect(page.getByLabel('Hva blir svaret?')).toBeEnabled();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
