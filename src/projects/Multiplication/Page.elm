@@ -2,7 +2,7 @@ module Multiplication.Page exposing (Model, Msg(..), Outcome(..), init, subscrip
 
 import Html exposing (Html, button, div, form, h1, h2, input, label, p, section, span, text)
 import Html.Attributes exposing (attribute, class, classList, disabled, for, id, type_, value)
-import Html.Events exposing (onClick, onInput, onSubmit)
+import Html.Events exposing (onBlur, onClick, onInput, onSubmit)
 import Random
 
 
@@ -152,6 +152,7 @@ view model =
                         , attribute "autocomplete" "off"
                         , value model.answer
                         , onInput ChangeAnswer
+                        , onBlur Check
                         ]
                         []
                     , button [ type_ "submit", disabled (model.question == Nothing) ] [ text "Sjekk svar" ]

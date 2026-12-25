@@ -44,8 +44,9 @@ test('mobile focuses within the tap and preserves the numeric keyboard hint', as
 	await expect(page.getByLabel('Hva blir svaret?')).toBeEnabled();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 	const answer = page.getByLabel('Hva blir svaret?');
-	await answer.fill('41');
-	await page.getByRole('button', { name: 'Sjekk svar' }).tap();
+	await answer.fill('101');
+	await answer.blur();
+	await expect(page.getByRole('status')).toContainText('Prøv igjen');
 	await page.evaluate(() => {
 		window.__focusedDuringTap = false;
 		document.addEventListener('click', (event) => {
