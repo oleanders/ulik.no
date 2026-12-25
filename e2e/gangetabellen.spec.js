@@ -29,11 +29,34 @@ test('practice a chosen table, retry, and request another question', async ({ pa
 	await expect(problem).toHaveText(/\d+ × \d+ =/);
 });
 
-test('mobile has a numeric keyboard hint and no horizontal overflow', async ({ page }) => {
-	await page.setViewportSize({ width: 375, height: 812 });
+test('mobile focuses within the tap and preserves the numeric keyboard hint', async ({
+	browser,
+}) => {
+	const context = await browser.newContext({
+		viewport: { width: 375, height: 812 },
+		hasTouch: true,
+		isMobile: true,
+	});
+	const page = await context.newPage();
 	await page.goto('/projects/gangetabellen');
 	await expect(page.getByLabel('Hva blir svaret?')).toHaveAttribute('inputmode', 'numeric');
 	await expect(page.getByLabel('Hva blir svaret?')).toHaveAttribute('enterkeyhint', 'enter');
 	await expect(page.getByLabel('Hva blir svaret?')).toBeEnabled();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+	const answer = page.getByLabel('Hva blir svaret?');
+	await answer.fill('41');
+	await page.getByRole('button', { name: 'Sjekk svar' }).tap();
+	await page.evaluate(() => {
+		window.__focusedDuringTap = false;
+		document.addEventListener('click', (event) => {
+			if (event.target.closest('#multiplication-next')) {
+				window.__focusedDuringTap = document.activeElement.id === 'multiplication-answer';
+			}
+		});
+	});
+	await page.getByRole('button', { name: 'Neste oppgave' }).tap();
+	expect(await page.evaluate(() => window.__focusedDuringTap)).toBe(true);
+	await expect(answer).toBeFocused();
+	await expect(answer).toHaveValue('');
+	await context.close();
 });

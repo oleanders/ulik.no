@@ -28,6 +28,16 @@ function rememberScroll() {
 }
 // Capture before Elm replaces a tall page with a shorter one and the browser clamps scroll.
 document.addEventListener('click', rememberScroll, true);
+// iOS opens the keyboard only when focus is part of the actual user gesture.
+document.addEventListener(
+	'click',
+	(event) => {
+		if (event.target instanceof Element && event.target.closest('#multiplication-next')) {
+			document.getElementById('multiplication-answer')?.focus({ preventScroll: true });
+		}
+	},
+	true,
+);
 window.addEventListener('popstate', rememberScroll);
 window.addEventListener(
 	'scroll',
